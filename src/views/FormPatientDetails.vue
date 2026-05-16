@@ -25,6 +25,10 @@ const continueClick = () => {
 
 /**
  * Sets the minimum and maximum allowed dates for the patient date of birth input field.
+ * Direct DOM access is used because the date input is rendered inside the
+ * FormField wrapper component, so a template ref cannot be bound directly from
+ * this component's scope. The min/max values are set on @focus rather than
+ * reactively to avoid recalculating on every render.
  */
 const setMinMaxPatientDOB = () => {
   const today = new Date();

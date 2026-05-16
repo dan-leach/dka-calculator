@@ -1,4 +1,12 @@
 <script setup>
+/*
+ * Start.vue
+ * Landing page shown when the app first loads (route: /).
+ * Displays a brief description of the tool, links to the BSPED guidelines, and
+ * navigation buttons to begin a new episode or to access the retrospective
+ * audit entry flow. A development-mode warning card is shown at the top when
+ * either the client or API is in development mode.
+ */
 import { inject } from "vue";
 const config = inject("config");
 </script>

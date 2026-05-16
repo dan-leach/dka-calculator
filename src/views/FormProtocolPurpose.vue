@@ -3,6 +3,14 @@ import { data } from "../assets/data.js";
 import router from "../router";
 import { useFormGuard } from "../composables/useFormGuard.js";
 
+/**
+ * Handles protocol purpose selection.
+ * Records the chosen episode type, marks it as valid (to satisfy the form
+ * guard on subsequent pages), and immediately navigates to patient details.
+ * There is no explicit Continue button on this form — selecting a purpose
+ * acts as the submission.
+ * @param {string} value - The selected episode type value.
+ */
 const selectPurpose = (value) => {
   data.value.inputs.episodeType.val = value;
   data.value.inputs.episodeType.isValid();

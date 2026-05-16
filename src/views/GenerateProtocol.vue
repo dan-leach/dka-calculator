@@ -161,6 +161,12 @@ const generate = {
     }
     if (!payload.patientPostcode) delete payload.patientPostcode;
 
+    // Remove patient-identifiable fields from the payload before it is
+    // transmitted to the server. These fields are used only for local PDF
+    // generation and must not leave the device. The NHS number and date of
+    // birth are used above solely to derive the pseudonymous patient hash and
+    // are then deleted here. patientPostcode is already conditionally removed
+    // above. "other" is a free-text field not needed server-side.
     const excludedFields = [
       "patientName",
       "patientHospNum",

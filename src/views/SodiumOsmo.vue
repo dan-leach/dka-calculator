@@ -5,15 +5,21 @@ import { ref, onMounted } from "vue";
 import { data } from "../assets/data.js";
 import { api } from "../assets/api.js";
 
-let showErrors = ref(false);
-let errors = ref([]);
-let locked = ref(false);
-let pending = ref(false);
-let showWorkingBtnText = ref("Show working");
+let showErrors = ref(false);          // Controls display of validation error messages.
+let errors = ref([]);                 // API or server-side error messages to display.
+let locked = ref(false);             // Prevents re-submission once results have been received.
+let pending = ref(false);            // True while waiting for the API response.
+let showWorkingBtnText = ref("Show working"); // Toggle label for the calculation working section.
 
-let correctedSodium = ref({ val: null, formula: "", working: "" });
-let effectiveOsmolality = ref({ val: null, formula: "", working: "" });
+let correctedSodium = ref({ val: null, formula: "", working: "" });     // Corrected sodium result from the API.
+let effectiveOsmolality = ref({ val: null, formula: "", working: "" }); // Effective osmolality result from the API.
 
+/**
+ * Handles the sodium/osmolality form submission.
+ * Validates inputs, sends them to the sodium-osmo API endpoint, and
+ * populates correctedSodium and effectiveOsmolality with the results.
+ * Locks the form to prevent re-submission once a valid result is received.
+ */
 const submitClick = async () => {
   try {
     showErrors.value = true;
