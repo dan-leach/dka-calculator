@@ -1,8 +1,8 @@
 import { data } from "./dataRef.js";
 import { config } from "../fetchConfig.js";
 
-// Form 3 — Audit Details
-// episodeType is Form 8 (Protocol Purpose), grouped here as it is audit-related
+// Form 5 — Audit Details
+// episodeType is Form 2 (Protocol Purpose), grouped here as it is audit-related
 
 export const auditInputs = {
   episodeType: {

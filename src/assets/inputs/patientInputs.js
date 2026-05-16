@@ -2,7 +2,7 @@ import { data } from "./dataRef.js";
 import { config } from "../fetchConfig.js";
 import { checkLength, formatPostcode, ageInYears } from "./validators.js";
 
-// Form 1 — Patient Details
+// Form 3 — Patient Details
 // (some fields also appear in forms 4 and 6 for the retrospective update flow)
 
 export const patientInputs = {
@@ -57,7 +57,7 @@ export const patientInputs = {
      * @returns {number} - Age in months.
      */
     ageMonths() {
-      return (ageInYears(this.val) * 12).toFixed(0);
+      return Math.round(ageInYears(this.val) * 12);
     },
     /**
      * Validates the date of birth.
@@ -109,8 +109,7 @@ export const patientInputs = {
     info: "If provided, patient NHS number is printed onto the generated care pathway document in the patient demographics area. It is not stored directly by the DKA Calculator. To allow linkage of audit data between episodes the NHS number is used to generate a unique patient ID which is stored. The patient NHS number cannot be found from the calculated unique patient ID (<a href='https://www.codecademy.com/resources/blog/what-is-hashing/' target='_blank'>read more about secure cryptographic hashing</a>).",
     updateInfo:
       "Patient NHS number is not stored directly by the DKA Calculator. It is used to generate a unique patient ID which is compared with the unique ID generated when the episode was created to ensure the correct record is being updated. The patient NHS number cannot be found from the calculated unique patient ID (<a href='https://www.codecademy.com/resources/blog/what-is-hashing/' target='_blank'>read more about secure cryptographic hashing</a>).",
-    min: 1000000000, // a 10-digit integer cannot have a value less than this
-    max: 9999999999, // a 10-digit integer cannot have a value greater than this
+    length: 10, // NHS numbers are always exactly 10 digits
     /**
      * Validates the NHS number.
      * @returns {boolean} - True if the NHS number is valid, false otherwise.
@@ -118,16 +117,8 @@ export const patientInputs = {
     isValid() {
       this.errors = "";
       if (this.optOut.val) return true;
-      if (this.val < this.min)
-        this.errors +=
-          "NHS number must be at least " +
-          this.min.toString().length +
-          " characters in length. ";
-      if (this.val > this.max)
-        this.errors +=
-          "NHS number must be no more than " +
-          this.max.toString().length +
-          " characters in length. ";
+      if (this.val.toString().length !== this.length)
+        this.errors = "NHS number must be exactly 10 digits. ";
       return !this.errors;
     },
     errors: "",

@@ -2,7 +2,7 @@ import { data } from "./dataRef.js";
 import { config } from "../fetchConfig.js";
 import { checkNumberRange, buildDateString } from "./validators.js";
 
-// Form 2 — Clinical Details
+// Form 4 — Clinical Details
 
 export const clinicalInputs = {
   protocolStartDatetime: {
@@ -321,8 +321,9 @@ export const clinicalInputs = {
      * @returns {boolean} - True if the weight is valid, false otherwise.
      */
     isValid() {
+      this.errors = "";
       if (!this.val) {
-        this.errors += "Weight must be provided. ";
+        this.errors = "Weight must be provided. ";
         return false;
       }
 
@@ -345,8 +346,10 @@ export const clinicalInputs = {
       if (errors.length) return false;
 
       if (
-        Number.parseFloat(this.val) < this.limit.lower().toFixed(2) ||
-        Number.parseFloat(this.val) > this.limit.upper().toFixed(2)
+        Number.parseFloat(this.val) <
+          Number.parseFloat(this.limit.lower().toFixed(2)) ||
+        Number.parseFloat(this.val) >
+          Number.parseFloat(this.limit.upper().toFixed(2))
       ) {
         this.limit.exceeded = true;
         if (!this.limit.override) {

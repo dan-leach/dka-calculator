@@ -1,7 +1,7 @@
 import { config } from "../fetchConfig.js";
 import { checkNumberRange } from "./validators.js";
 
-// Form 5 — Sodium / Osmolality standalone calculator
+// Form 6 — Sodium / Osmolality standalone calculator
 
 export const sodiumInputs = {
   sodium: {

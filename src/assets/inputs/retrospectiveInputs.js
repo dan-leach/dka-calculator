@@ -111,7 +111,7 @@ export const retrospectiveInputs = {
         return false;
       }
       if (dateVal > this.maxDate.val) {
-        this.errors = `Protocol end must cannot be in the future. `;
+        this.errors = `Protocol end cannot be in the future. `;
         return false;
       }
       return true;
