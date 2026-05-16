@@ -282,8 +282,58 @@ const watermarkText = (req) => {
 };
 
 /**
- * Function to generate the document definition.
- * @param {Object} req - The request object.
+ * Generates the full pdfmake document definition for the DKA/HHS protocol PDF.
+ *
+ * The returned object is passed directly to pdfmake's `createPdf()`. It builds
+ * a multi-page protocol that overlays pre-calculated clinical values on top of
+ * static background images (the BSPED / ISPAD guideline flow-chart pages).
+ *
+ * Page layout overview:
+ *   Page 1  - Title page: patient demographics, protocol start time, and an
+ *             input-check box summarising weight, pH, shock status, insulin rate,
+ *             pre-existing diabetes and sex so clinicians can verify the inputs.
+ *   Page 2  - Introductory notes (static image, no overlaid values).
+ *   Page 3  - Record initial observations (glucose, pH, ketones, bicarbonate).
+ *   Page 4  - Resuscitation bolus volumes: 10 mL/kg 0.9% NaCl per bolus, up to
+ *             4 boluses for the shocked arm; 10 mL/kg slow bolus for non-shocked.
+ *             Values are capped at the configured weight limit (BSPED guideline).
+ *   Page 5  - Resuscitation continuation flow chart (static image).
+ *   Page 6  - DKA severity indicator (severe/moderate/mild based on pH and
+ *             bicarbonate), fluid deficit volume, deficit less any bolus already
+ *             given, deficit replacement rate (spread over 48 h per BSPED),
+ *             Holliday-Segar maintenance volume and rate, and the combined
+ *             starting IV fluid rate (maintenance rate + deficit replacement rate).
+ *   Page 7  - Insulin infusion dose (Units/kg/hour x weight = Units/hour),
+ *             pre-existing diabetes yes/no indicator, and a pump-stopped N/A tick
+ *             for patients who use injection pens rather than a pump.
+ *   Pages 8-9 - Monitoring / neurological observation charts (static images).
+ *   Page 10 - Audit ID printed large for scanning, plus a QR code that links
+ *             directly to the audit record for this episode.
+ *   Page 11 - Serial review data table (landscape) with pre-filled review
+ *             timestamps at 0, 2, 6, 10, 14, 18, 22, 26, 30, 34, 38 and 42 h
+ *             after protocol start, as required by the BSPED guideline.
+ *   Page 12 - Continuation of the serial review sheet (static image).
+ *   Page 13 - Glucose bolus volume: 2 mL/kg of 10% glucose for hypoglycaemia
+ *             during DKA treatment (BSPED guideline).
+ *   Page 14 - HHS saline bolus volume: 10 mL/kg 0.9% NaCl for
+ *             hyperosmolar hyperglycaemic state (ISPAD guideline).
+ *   Page 15 - Appendix 1 (Glasgow Coma Score reference table) and
+ *             Appendix 2 (age/sex estimated weight table from APLS 6th ed.).
+ *   Page 16 - Appendix 3 (IV fluid preparation instructions) and the start of
+ *             Appendix 4 (corrected sodium and hyperchloraemic acidosis notes).
+ *   Page 17 - Appendix 4 continued: albumin effect on base excess, bicarbonate
+ *             cautions, oral fluids, fluid losses, other complications and
+ *             the clinical disclaimer.
+ *
+ * @param {Object} req - The fully-populated request object produced by the
+ *   calculations layer. Key sub-objects used here:
+ *     req.calculations  - all pre-computed clinical values (volumes, rates, caps)
+ *     req.config        - environment config (URLs, version strings, weight limits)
+ *     req.weight        - patient weight in kg
+ *     req.pH            - initial blood pH
+ *     req.shockPresent  - whether clinical shock is present ("true"/"false")
+ *     req.insulinRate   - chosen insulin infusion dose in Units/kg/hour
+ *     req.preExistingDiabetes - whether the patient has known diabetes ("true"/"false")
  */
 function getDocDef(req) {
   // Construct the QR code URL
@@ -650,7 +700,13 @@ function getDocDef(req) {
         fontSize: 18,
         absolutePosition: { x: 287, y: 240 },
       },
-      // bolus volumes
+      // --- Bolus volumes (Page 4) ---
+      // BSPED guideline: give 10 mL/kg of 0.9% NaCl as an IV bolus for clinical
+      // shock.  Up to 4 boluses of 10 mL/kg can be given in the shocked arm
+      // (left column).  A single 10 mL/kg slow bolus is shown in the non-shocked
+      // arm (right column).  All bolus values are capped at req.config.weightLimits.max kg
+      // to prevent excessive volumes; a red asterisk and explanatory message are
+      // printed beside any capped value so the clinician is alerted.
       //1st 10ml/kg resus bolus
       {
         text: req.calculations.bolusVolume.val.toFixed(),
@@ -725,6 +781,14 @@ function getDocDef(req) {
         pageBreak: "after",
       },
       //page 6
+      // --- DKA severity indicator (Page 6) ---
+      // Places a green highlight rectangle over the correct severity row
+      // (severe / moderate / mild) on the pre-printed flow chart.
+      // Severity is determined in the calculations layer from pH and bicarbonate
+      // per the BSPED DKA guideline:
+      //   Severe   – pH < 7.1  (or bicarbonate < 5 mmol/L)
+      //   Moderate – pH 7.1-7.19  (or bicarbonate 5-9 mmol/L)
+      //   Mild     – pH 7.2-7.29  (or bicarbonate 10-14 mmol/L)
       {
         //DKA severity indicator box
         canvas: [
@@ -739,6 +803,13 @@ function getDocDef(req) {
           },
         ],
       },
+      // --- Fluid deficit section (Page 6) ---
+      // Displays the three values that make up the fluid deficit calculation:
+      //   Deficit volume (mL) = weight (kg) × deficit percentage × 10
+      // The deficit percentage is set by severity (BSPED guideline):
+      //   Severe 10%, Moderate 7%, Mild 5% (pre-existing diabetes: severe 5%, others 4% or 3%).
+      // The calculated total is capped at the volume for req.config.weightLimits.max kg
+      // to avoid excessive fluid volumes; a red asterisk and message flag any cap.
       //fluid deficit
       {
         text: req.weight,
@@ -767,6 +838,11 @@ function getDocDef(req) {
         absolutePosition: { x: 200, y: 322 },
         color: "red",
       },
+      // --- Deficit less bolus (Page 6) ---
+      // Any 0.9% NaCl already given as a resuscitation bolus is subtracted from
+      // the total deficit volume before spreading it over 48 hours.  This avoids
+      // double-counting the fluid the patient has already received.
+      // Formula: deficit less bolus (mL) = deficit volume - bolus to subtract
       //fluid deficit (less bolus volume)
       {
         text: req.calculations.deficit.volume.val.toFixed(),
@@ -783,6 +859,11 @@ function getDocDef(req) {
         fontSize: 18,
         absolutePosition: { x: 430, y: 390 },
       },
+      // --- Deficit replacement rate (Page 6) ---
+      // The deficit is replaced evenly over 48 hours (BSPED guideline), giving:
+      //   deficit rate (mL/h) = (deficit volume less bolus) ÷ 48
+      // This rate is later added to the maintenance rate to produce the combined
+      // starting IV fluid rate displayed at the bottom of the page.
       //deficit replacement rate
       {
         text: req.calculations.deficit.volumeLessBolus.val.toFixed(),
@@ -794,6 +875,14 @@ function getDocDef(req) {
         fontSize: 18,
         absolutePosition: { x: 430, y: 470 },
       },
+      // --- Maintenance fluid volume and rate (Page 6) ---
+      // Calculated using the Holliday-Segar method (BSPED guideline):
+      //   ≤10 kg         : 100 mL/kg/day
+      //   11-20 kg       : 1000 mL/day + 50 mL/kg/day for each kg above 10
+      //   >20 kg         : 1500 mL/day + 20 mL/kg/day for each kg above 20
+      // The daily volume is divided by 24 to give the hourly maintenance rate.
+      // Capped at the volume for req.config.weightLimits.max kg; asterisk alerts
+      // the clinician if the cap has been applied.
       //maintenance rate
       {
         text: req.calculations.maintenance.volume.val.toFixed(),
@@ -817,6 +906,11 @@ function getDocDef(req) {
         fontSize: 18,
         absolutePosition: { x: 395, y: 565 },
       },
+      // --- Combined starting IV fluid rate (Page 6) ---
+      // The rate at which the initial replacement bag should run is the sum of:
+      //   starting fluid rate (mL/h) = maintenance rate + deficit replacement rate
+      // Both component rates are also printed individually so clinicians can
+      // verify the arithmetic before setting the infusion pump.
       //starting fluid rate
       {
         text: req.calculations.maintenance.rate.val.toFixed(1),
@@ -853,6 +947,14 @@ function getDocDef(req) {
       {
         canvas: tickCanvasArrays.pumpStoppedNA(req),
       },
+      // --- Insulin infusion rate (Page 7) ---
+      // Displays the three values that make up the insulin dose calculation:
+      //   insulin rate (Units/hour) = insulin dose (Units/kg/hour) × weight (kg)
+      // The insulin dose is chosen by the clinician at the point of protocol
+      // generation (typically 0.05 Units/kg/hour per the BSPED guideline; may be
+      // 0.1 Units/kg/hour for severe DKA or per local protocol).
+      // The result is capped at the dose for req.config.weightLimits.max kg;
+      // a red asterisk and message alert the clinician to any applied cap.
       //insulin hourly rate
       {
         text: parseFloat(req.insulinRate),
@@ -893,6 +995,11 @@ function getDocDef(req) {
         pageBreak: "after",
       },
       //page 10
+      // --- Audit ID and QR code (Page 10) ---
+      // Prints the audit ID in large text so it can be read at a glance or
+      // scanned alongside the QR code.  The QR code encodes a URL that links
+      // directly to the audit record for this episode; scanning it allows
+      // retrospective lookup of the protocol inputs and calculated values.
       {
         text: req.auditID,
         fontSize: 32,
@@ -908,7 +1015,13 @@ function getDocDef(req) {
         pageOrientation: "landscape", //changes orientation for following page
         pageBreak: "after",
       },
-      //page 11 - adds time and date for each box on serial data sheet
+      //page 11 - Serial review data table (landscape)
+      // The BSPED guideline requires clinical and biochemical review at defined
+      // intervals throughout DKA treatment.  This section pre-fills the timestamp
+      // (time and date) for each review column so staff do not need to calculate
+      // them manually.  Review points are at 0, 2, 6, 10, 14, 18, 22, 26, 30,
+      // 34, 38 and 42 hours after the protocol start time.  The first column (0 h)
+      // corresponds to the time the protocol was initiated.
       {
         text: datetimes.serialReview.time(req, 0),
         style: "timing",
@@ -1040,6 +1153,12 @@ function getDocDef(req) {
         pageBreak: "after",
       },
       //page 13
+      // --- Glucose bolus volume (Page 13) ---
+      // If the blood glucose falls below the safe threshold during DKA treatment
+      // the BSPED guideline recommends giving a bolus of 10% glucose at
+      // 2 mL/kg (up to the configured weight cap).  This value is pre-calculated
+      // and printed here so the treating team can act promptly without recalculating.
+      // A red asterisk and message are shown if the volume has been capped.
       {
         text: req.calculations.glucoseBolusVolume.val.toFixed(),
         fontSize: 18,
@@ -1063,6 +1182,12 @@ function getDocDef(req) {
         pageBreak: "after",
       },
       //page 14
+      // --- HHS saline bolus volume (Page 14) ---
+      // For hyperosmolar hyperglycaemic state (HHS) the ISPAD guideline recommends
+      // 10 mL/kg of 0.9% NaCl as an initial resuscitation bolus (this differs from
+      // the DKA bolus in that it is given more cautiously given the risk of rapid
+      // osmolality shifts).  The value is capped at the configured weight limit;
+      // a red asterisk and message alert the clinician if the cap has been applied.
       {
         text: req.calculations.hhsBolusVolume.val.toFixed(),
         fontSize: 18,
@@ -1089,6 +1214,14 @@ function getDocDef(req) {
         pageBreak: "after",
       },
       //page 15
+      // --- Appendix 1 & 2 (Page 15) ---
+      // Appendix 1: Glasgow Coma Score (GCS) reference table, including
+      //   age-adjusted verbal response scores for children under 5 and under 2.
+      //   Used alongside the neurological monitoring charts on pages 8-9.
+      // Appendix 2: Age and sex-based estimated weight table adapted from
+      //   Advanced Paediatric Life Support (APLS) 6th edition, 2016.
+      //   Included so clinicians can cross-check the weight entered into the
+      //   calculator, particularly when an accurate weight is unavailable.
       {
         //outer table adds 20px border for whole page
         layout: "noBorders",
@@ -1260,6 +1393,16 @@ function getDocDef(req) {
         pageBreak: "after",
       },
       //page 16
+      // --- Appendix 3 & start of Appendix 4 (Page 16) ---
+      // Appendix 3: Step-by-step instructions for making up IV fluids that may
+      //   not be stocked pre-prepared on every ward (e.g. 0.9% NaCl + 5% or 10%
+      //   glucose + 20 mmol KCl in 500 mL).  Included so nurses can prepare the
+      //   correct bag promptly without waiting for pharmacy.
+      // Appendix 4 (start): Clinical explanatory notes on corrected sodium
+      //   (Na_corr), the risk of cerebral oedema from a falling corrected sodium,
+      //   and the formula for Na_corr.  Also covers hyperchloraemic metabolic
+      //   acidosis which can confound interpretation of base deficit during DKA
+      //   treatment if the chloride component is not separated out.
       {
         //outer table adds 20px border for whole page
         layout: "noBorders",
@@ -1489,6 +1632,22 @@ function getDocDef(req) {
         pageBreak: "after",
       },
       //page 17
+      // --- Appendix 4 continued (Page 17) ---
+      // Continues the explanatory notes from page 16:
+      //   - Chloride base-excess formula: quantifies the component of apparent
+      //     acidosis attributable to hyperchloraemia (from large volumes of saline),
+      //     helping to distinguish ongoing ketoacidosis from iatrogenic acidosis.
+      //   - Albumin effect: low albumin can also mask resolution of ketoacidosis
+      //     when base deficit alone is used to monitor progress.
+      //   - Bicarbonate: sodium bicarbonate is NOT routinely given in DKA; the note
+      //     documents the very narrow indications (life-threatening hyperkalaemia or
+      //     severe acidosis with impaired myocardial contractility, per BSPED).
+      //   - Oral fluids: guidance on when oral intake can be restarted and how to
+      //     reduce the IV rate accordingly.
+      //   - Fluid losses and complications: guidance on urinary losses, diuresis,
+      //     femoral line thrombosis risk, and other DKA associations.
+      //   - Disclaimer: confirms clinical responsibility remains with the treating
+      //     clinician and references the full terms-of-use at the calculator URL.
       {
         //outer table adds 20px border for whole page
         layout: "noBorders",
