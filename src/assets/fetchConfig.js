@@ -32,6 +32,16 @@ const icpVersion = "1.7";
 const icpLastUpdated = "2025-12-21";
 const icpIsDraft = false;
 
+/**
+ * Which renderer builds the care pathway:
+ *   "html"    – HTML/CSS pages printed from the browser (src/pathway/)
+ *   "pdfmake" – legacy pdfmake PDF built on the Lucidchart background images
+ * The HTML renderer is enabled in development only until its pages have been
+ * clinically checked and signed off against ICP v1.7. After sign-off, set this
+ * to "html" for production as well.
+ */
+const pathwayRenderer = clientUnderDevelopment ? "html" : "pdfmake";
+
 const url = clientUnderDevelopment
   ? "/api-proxy/config"
   : "https://api.dka-calculator.co.uk/config";
@@ -117,4 +127,4 @@ async function fetchConfig() {
   }
 }
 
-export { config, fetchConfig };
+export { config, fetchConfig, pathwayRenderer };

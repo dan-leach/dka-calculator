@@ -1,4 +1,5 @@
 import { imageStore } from "./imageStore.js";
+import { buildAuditQrUrl } from "./auditQrUrl.js";
 
 /**
  * Functions to get coordinates for indicator boxes on the protocol document.
@@ -336,37 +337,8 @@ const watermarkText = (req) => {
  *     req.preExistingDiabetes - whether the patient has known diabetes ("true"/"false")
  */
 function getDocDef(req) {
-  // Construct the QR code URL
-  let qrQueryObj = {
-    id: req.auditID,
-    dob: req.patientDOB,
-    nhs: req.patientNHS,
-    start: req.protocolStartDatetime.substring(0, 10),
-    region: req.region,
-    centre: req.centre,
-    pcode: req.patientPostcode,
-    pre: req.preExistingDiabetes,
-    factors: req.preventableFactors,
-    eth: req.ethnicGroup,
-    ethSub: req.ethnicSubgroup,
-  };
-
-  // Encode the audit query object as a URL-safe Base64 string (RFC 4648 §5).
-  // TextEncoder converts the JSON to UTF-8 bytes before btoa() encodes it,
-  // ensuring correct handling of any non-ASCII characters.
-  // Standard Base64 uses +, / and = padding, which are reserved in URLs;
-  // these are replaced with -, _ and stripped padding so the result can be
-  // embedded directly in a query parameter without percent-encoding.
-  const jsonString = JSON.stringify(qrQueryObj);
-  const binaryString = String.fromCharCode(
-    ...new TextEncoder().encode(jsonString),
-  );
-  const b64QueryObj = btoa(binaryString)
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=/g, "");
-
-  const qrUrl = `${req.config.client.url}/audit/?q=${b64QueryObj}`;
+  // Construct the QR code URL (shared with the HTML care pathway)
+  const qrUrl = buildAuditQrUrl(req, req.config.client.url);
 
   const docDef = {
     pageSize: "A4",

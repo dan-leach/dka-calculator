@@ -1,0 +1,166 @@
+<script setup>
+/** Page 6 – Flow chart 4, fluids. LAYOUT ONLY: wording is in content/fc04-fluids.js. */
+import c from "../content/fc04-fluids.js";
+import common from "../content/common.js";
+import { usePathway } from "../lib/context.js";
+import PathwayPage from "../components/PathwayPage.vue";
+import StartNode from "../components/StartNode.vue";
+import EndNode from "../components/EndNode.vue";
+import Decision from "../components/Decision.vue";
+import ProcessBox from "../components/ProcessBox.vue";
+import Callout from "../components/Callout.vue";
+import TextBlock from "../components/TextBlock.vue";
+import Field from "../components/Field.vue";
+import SignOff from "../components/SignOff.vue";
+import PathHighlight from "../components/PathHighlight.vue";
+import Wire from "../components/Wire.vue";
+
+const { model } = usePathway();
+const v = model.values;
+const caps = model.caps;
+
+// Severity option boxes: [x, y, w, h]
+const SEV = {
+  severe: [71.6, 43.9, 50.9, 9.5],
+  moderate: [71.6, 56.3, 50.9, 9.3],
+  mild: [71.6, 68.6, 50.9, 9.3],
+};
+const sel = SEV[model.branch.severity];
+const highlight = [sel[0] - 3.3, sel[1] - 3.1, sel[2] + 6.6, sel[3] + 6.2];
+
+// Calculation rows share these column positions (calculated-value boxes).
+const ROW = { x: 13.5, w: 184.5 };
+</script>
+
+<template>
+  <PathwayPage section="main" :title="c.title" overlay-key="flowChart4">
+    <template #wires>
+      <Wire :points="[[36.3, 39], [36.3, 50.8]]" />
+      <Wire :points="[[49, 61], [55.5, 61]]" :arrow="false" />
+      <Wire :points="[[71.6, 48.6], [55.5, 48.6], [55.5, 73.2], [71.6, 73.2]]" :arrow="false" />
+      <Wire :points="[[55.5, 61], [71.6, 61]]" :arrow="false" />
+      <Wire :points="[[122.5, 48.6], [134, 48.6]]" />
+      <Wire :points="[[122.5, 61], [128.3, 61], [128.3, 73.2], [122.5, 73.2]]" :arrow="false" />
+      <Wire :points="[[128.3, 67.3], [134, 67.3]]" />
+      <Wire :points="[[160.4, 48.6], [166.8, 48.6], [166.8, 89.1], [111.1, 89.1], [111.1, 95.6]]" />
+      <Wire :points="[[160.4, 67.3], [166.8, 67.3]]" :arrow="false" />
+      <Wire :points="[[158.5, 109], [158.5, 112], [67.5, 112], [67.5, 135.3]]" />
+      <Wire :points="[[158.5, 148], [158.5, 150.5], [85.5, 150.5], [85.5, 163.8]]" />
+      <Wire :points="[[158.5, 176.5], [158.5, 178.5], [199.5, 178.5], [199.5, 221], [123, 221], [123, 227.3]]" />
+      <Wire :points="[[146, 211], [146, 214], [78, 214], [78, 227.3]]" />
+      <Wire :points="[[82, 250], [82, 257.5]]" />
+      <Wire :points="[[107.6, 272.4], [112.7, 272.4]]" />
+    </template>
+
+    <StartNode :at="[22.5, 20, 28, 19]" :text="c.start" />
+    <ProcessBox :at="[66.5, 19, 134, 20.5]" variant="alert" :text="c.weightWarning" />
+    <Decision :at="[23.5, 51, 25.5, 20]" :text="c.severityQuestion" />
+
+    <ProcessBox :at="SEV.severe" variant="option" :text="c.severity.severe" />
+    <ProcessBox :at="SEV.moderate" variant="option" :text="c.severity.moderate" />
+    <ProcessBox :at="SEV.mild" variant="option" :text="c.severity.mild" />
+    <PathHighlight :at="highlight" />
+    <ProcessBox :at="[134.2, 44, 26.2, 9.4]" :text="c.dehydration.severe" />
+    <ProcessBox :at="[134.2, 63, 26.2, 9.5]" :text="c.dehydration.moderateMild" />
+
+    <ProcessBox :at="[10, 81.9, 190, 168.1]" variant="panel" />
+    <TextBlock :at="[10, 85, 190]" align="center" size="m" bold :text="c.calculations" />
+
+    <!-- Fluid deficit = weight × % dehydration × 10 -->
+    <ProcessBox :at="[ROW.x, 93, ROW.w, 25]" variant="sheet" />
+    <TextBlock :at="[17.5, 101.5]" size="xl" :text="c.deficit.label" />
+    <Field variant="calc" :at="[51.5, 96, 30, 13]" :value="v.weight" />
+    <TextBlock :at="[83, 101.5]" size="xl" :text="c.deficit.kg" />
+    <Field variant="calc" :at="[96, 96, 30, 13]" :value="v.deficitPercent" />
+    <TextBlock :at="[127.5, 101.5]" size="xl" :text="c.deficit.times10" />
+    <Field variant="calc" :at="[143.5, 96, 30, 13]" :value="v.deficitVolume" :capped="caps.deficit.capped" />
+    <TextBlock :at="[175, 101.5]" size="xl" :text="c.deficit.unit" />
+    <TextBlock v-if="caps.deficit.capped" :at="[51.5, 112.6, 145]" size="m" colour="c-cap-alert" :text="caps.deficit.message" />
+
+    <Callout
+      kind="warning"
+      :at="[88.5, 122, 105, 9.5]"
+      size="xs"
+      align="center"
+      valign="center"
+      :tail="{ to: [110, 135], base: [[110, 131.5], [116.5, 131.5]] }"
+      :text="c.subtractWarning"
+    />
+
+    <!-- Fluid deficit less bolus -->
+    <ProcessBox :at="[ROW.x, 132.5, ROW.w, 23]" variant="sheet" />
+    <TextBlock :at="[21.5, 138.3]" size="xl" :text="c.lessBolus.label" />
+    <TextBlock :at="[18.5, 145]" size="l" :text="c.lessBolus.sublabel" />
+    <Field variant="calc" :at="[52.5, 135.5, 31, 12.5]" :value="v.deficitVolume" />
+    <TextBlock :at="[84, 140]" size="xl" :text="c.lessBolus.minus" />
+    <Field variant="calc" :at="[97, 135.5, 30.5, 12.5]" :value="v.bolusToSubtract" />
+    <TextBlock :at="[129.5, 140]" size="xl" :text="c.lessBolus.equals" />
+    <Field variant="calc" :at="[143.5, 135.5, 30.5, 12.5]" :value="v.deficitLessBolus" />
+    <TextBlock :at="[174.5, 140]" size="xl" :text="c.lessBolus.unit" />
+
+    <!-- Deficit replacement rate (over 48 hours) -->
+    <ProcessBox :at="[ROW.x, 160.5, ROW.w, 22.5]" variant="sheet" />
+    <TextBlock :at="[14, 165.8, 56]" align="center" size="xl" :text="c.deficitRate.label" />
+    <Field variant="calc" :at="[70.5, 164, 30, 12.5]" :value="v.deficitLessBolus" />
+    <TextBlock :at="[101.5, 167.2]" size="xl" :text="c.deficitRate.divide" />
+    <Field variant="calc" :at="[143.5, 164, 30, 12.5]" :value="v.deficitRate" />
+    <TextBlock :at="[174.5, 167.2]" size="xl" :text="c.deficitRate.unit" />
+
+    <Callout :at="[23, 184.5, 83.5, 9]" align="center" valign="center" :tail="{ to: [69, 197], base: [[60, 193.5], [68, 193.5]] }" :text="c.hollidaySegarInfo" />
+    <Callout :at="[113, 184.5, 71.5, 9]" align="center" valign="center" :text="c.replacementNote" />
+
+    <!-- Maintenance rate (over 24 hours) -->
+    <ProcessBox :at="[ROW.x, 196, 168, 22]" variant="sheet" />
+    <TextBlock :at="[14, 200.3, 44]" align="center" size="xl" :text="c.maintenance.label" />
+    <Field variant="calc" :at="[57.5, 198, 30.5, 13]" :value="v.maintenanceVolume" :capped="caps.maintenance.capped" />
+    <TextBlock :at="[89, 201.8]" size="xl" :text="c.maintenance.divide" />
+    <Field variant="calc" :at="[131, 198, 30, 13]" :value="v.maintenanceRate" />
+    <TextBlock :at="[162, 201.8]" size="xl" :text="c.maintenance.unit" />
+    <TextBlock v-if="caps.maintenance.capped" :at="[57.5, 212.8, 120]" size="m" colour="c-cap-alert" :text="caps.maintenance.message" />
+
+    <!-- Starting fluid rate = maintenance + deficit replacement -->
+    <ProcessBox :at="[ROW.x, 224.5, ROW.w, 22.5]" variant="sheet" />
+    <TextBlock :at="[17, 228.8]" size="xl" :text="c.startingRate.label" />
+    <TextBlock :at="[17, 234.8]" size="xl">
+      {{ c.startingRate.label2 }} <span class="qualifier">{{ c.startingRate.qualifier }}</span>
+    </TextBlock>
+    <Field variant="calc" :at="[62.5, 227.5, 30, 12.5]" :value="v.maintenanceRate" />
+    <TextBlock :at="[93, 228.8]" size="xl" class="unit-op">
+      <span>{{ c.startingRate.plus }}</span><span class="op">{{ c.startingRate.plusSign }}</span>
+    </TextBlock>
+    <Field variant="calc" :at="[106.5, 227.5, 33.5, 12.5]" :value="v.deficitRate" />
+    <TextBlock :at="[140.5, 228.8]" size="xl" class="unit-op">
+      <span>{{ c.startingRate.plus }}</span><span class="op">{{ c.startingRate.equalsSign }}</span>
+    </TextBlock>
+    <Field variant="key" :at="[153.5, 227.5, 30.5, 12.5]" :value="v.startingFluidRate" />
+    <TextBlock :at="[184.5, 228.8]" size="xl" class="unit-op" :text="c.startingRate.unit" />
+
+    <Callout :at="[10, 255, 41.5, 35]" size="xs" class="dense" :tail="{ to: [55.5, 270.5], base: [[51.5, 266.5], [51.5, 274]] }" :text="c.plasmalyteInfo" />
+    <ProcessBox :at="[56.2, 257.7, 51.4, 29.3]" valign="top" pad="1.2mm 1mm" :text="c.startFluids" />
+    <TextBlock :at="[57, 276.6]" :text="c.fluidStart" />
+    <Field :at="[70.2, 276, 34.6, 10.2]" :placeholder="common.timeDate" placeholder-size="m" />
+    <EndNode :at="[112.9, 264.7, 26.5, 15.2]" :text="c.end" />
+    <SignOff :at="[141.5, 258.6, 56.5, 22.2]" />
+  </PathwayPage>
+</template>
+
+<style scoped>
+.dense {
+  line-height: 1.05;
+}
+.qualifier {
+  font-size: var(--fs-s);
+}
+.unit-op :deep(.pw-rich),
+.unit-op {
+  line-height: 1.05;
+  white-space: pre-line;
+}
+.unit-op span {
+  display: inline-block;
+  vertical-align: top;
+}
+.op {
+  margin-left: 1mm;
+}
+</style>

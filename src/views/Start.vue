@@ -7,8 +7,27 @@
  * audit entry flow. A development-mode warning card is shown at the top when
  * either the client or API is in development mode.
  */
-import { inject } from "vue";
+import { inject, ref, onMounted } from "vue";
+import router from "../router";
+import { fillTestPatient } from "../assets/devAutofill.js";
 const config = inject("config");
+
+// Development only: auto-fill every form with the fictitious "Joe Bloggs"
+// test patient, then open the last form so it can be reviewed and generated.
+const autofillErrors = ref([]);
+const autofill = () => {
+  autofillErrors.value = fillTestPatient();
+  if (autofillErrors.value.length) {
+    console.error("Test patient auto-fill failed validation:", autofillErrors.value);
+    return;
+  }
+  router.push("/form-audit-details");
+};
+// /?autofill=1 does the same on load (development only) — handy as a bookmark.
+onMounted(async () => {
+  await router.isReady(); // a push during the initial navigation would be cancelled
+  if (config.value.client.underDevelopment && router.currentRoute.value.query.autofill === "1") autofill();
+});
 </script>
 
 <template>
@@ -26,6 +45,18 @@ const config = inject("config");
           <a href="https://dka-calculator.co.uk">dka-calculator.co.uk</a> for
           real patients.
         </p>
+        <template v-if="config.client.underDevelopment">
+          <button type="button" class="btn btn-outline-danger btn-sm" @click="autofill">
+            Auto-fill test patient (Joe Bloggs)
+          </button>
+          <small class="text-muted ms-2">
+            Fills every form with fictitious data (test episode) and opens the
+            final form.
+          </small>
+          <ul v-if="autofillErrors.length" class="text-danger small mt-2 mb-0">
+            <li v-for="e in autofillErrors" :key="e">{{ e }}</li>
+          </ul>
+        </template>
       </div>
     </div>
 

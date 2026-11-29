@@ -75,6 +75,16 @@ const router = createRouter({
       name: "generate-protocol",
       component: () => import("../views/GenerateProtocol.vue"),
     },
+    // Dev-only preview of the care pathway with synthetic fixtures.
+    ...(import.meta.env.DEV
+      ? [
+          {
+            path: "/pathway-preview",
+            name: "pathway-preview",
+            component: () => import("../pathway/dev/PathwayPreview.vue"),
+          },
+        ]
+      : []),
     {
       path: "/privacy-policy",
       name: "privacy-policy",

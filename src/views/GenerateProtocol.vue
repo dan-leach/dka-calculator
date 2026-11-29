@@ -1,12 +1,20 @@
 <script setup>
-import { ref } from "vue";
+import { ref, nextTick } from "vue";
 import { data } from "../assets/data.js";
 import { useFormGuard } from "../composables/useFormGuard.js";
 import { createPatientHash } from "../assets/createPatientHash.js";
 import router from "../router";
 import { api } from "@/assets/api.js";
 import { inject } from "vue";
+import { pathwayRenderer } from "@/assets/fetchConfig.js";
+import PathwayPrint from "@/pathway/PathwayPrint.vue";
+import { buildPathwayModel } from "@/pathway/model/buildPathwayModel.js";
 const config = inject("config");
+
+const useHtmlPathway = pathwayRenderer === "html";
+/** Request for the HTML care pathway (kept in memory only; never transmitted). */
+const pathwayRequest = ref(null);
+const printer = ref(null);
 /**
  * Steps of the generation process.
  * @type {Object<string, Step>}
@@ -50,8 +58,8 @@ const generateSteps = ref({
     skip: false,
   },
   download: {
-    //return the pdfBlob and trigger download
-    text: "Starting PDF download",
+    //return the pdfBlob and trigger download (or open the print dialogue)
+    text: useHtmlPathway ? "Opening care pathway for printing" : "Starting PDF download",
     complete: false,
     fail: "",
     current: false,
@@ -101,9 +109,30 @@ const generate = {
       return true;
     }
 
-    // Build and download care pathway
-    if (!(await generate.executeStep("build", generate.startWebWorker))) return;
+    // Build and download (pdfmake) or print (HTML) the care pathway
+    const build = useHtmlPathway ? generate.buildHtmlPathway : generate.startWebWorker;
+    if (!(await generate.executeStep("build", build))) return;
     return true;
+  },
+
+  /**
+   * Builds the HTML care pathway in the browser and opens the print dialogue.
+   * Uses the same request object as the pdfmake worker. Nothing is sent to
+   * the server here: the calculations have already been returned.
+   */
+  buildHtmlPathway: async function () {
+    pathwayRequest.value = null; // discard any previous document
+    await nextTick();
+    const req = JSON.parse(JSON.stringify(generate.prepareWorkerData()));
+    buildPathwayModel(req); // validate first so failures show against this step
+    pathwayRequest.value = req;
+    await nextTick();
+    generateSteps.value.build.complete = true;
+    generateSteps.value.build.current = false;
+    generateSteps.value.download.current = true;
+    await printer.value.print();
+    generateSteps.value.download.complete = true;
+    generateSteps.value.download.current = false;
   },
 
   /**
@@ -817,7 +846,17 @@ useFormGuard(
         </button>
       </div>
     </div>
+    <PathwayPrint v-if="pathwayRequest" ref="printer" :request="pathwayRequest" />
     <div v-if="generateSteps.download.complete">
+      <!--reprint the same care pathway (no new calculation or audit record)-->
+      <button
+        v-if="useHtmlPathway && pathwayRequest"
+        type="button"
+        @click="printer.print()"
+        class="btn btn-primary mb-2 me-2"
+      >
+        Print / save care pathway as PDF
+      </button>
       <!--retry-->
       <button
         type="button"
