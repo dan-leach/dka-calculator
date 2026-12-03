@@ -35,13 +35,20 @@ npm install
 npm run dev
 ```
 
-The app runs at `http://localhost:5173` by default.
+The app runs at `http://localhost:5000` (set in `vite.config.js`).
 
-### API proxy and config fallback
+### API target and config fallback
 
-In production the app fetches its configuration from `https://api.dka-calculator.co.uk/config`.
+The client calls the API directly for `/config` and every other route. The base URL is set in one place, `src/assets/fetchConfig.js`:
 
-In development (`localhost` or a URL containing `dev.`), requests are proxied through `/api-proxy/config` (configured in `vite.config.js`) to avoid CORS issues. If the API is unreachable, the app automatically falls back to `public/localConfig.json`. Update that file to change validation limits, weight tables, or other config values locally without needing the live API.
+| Running as | API used |
+|---|---|
+| `npm run dev` (on your machine) | `http://localhost:3000/`, the local API. Start it first: see `dka-calculator-api/docs/LOCAL-DEV.md` |
+| `npm run build` (deployed to Kualo) | `https://api.dka-calculator.co.uk/` |
+
+To use a different API, set `VITE_API_URL`. See `.env.example`: put it in `.env.development.local` for the dev server, or set it for a single build. The dev-mode console banner shows which API is in use.
+
+In development (`localhost` or a URL containing `dev.`), if the API is unreachable the app falls back to `public/localConfig.json`. Update that file to change validation limits, weight tables, or other config values locally without needing an API. Its `api.url` is ignored: calls always go to the target above.
 
 ### Version constants
 

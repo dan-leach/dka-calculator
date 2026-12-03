@@ -1,11 +1,11 @@
 /**
  * Flow chart 13 – Hyperosmolar hyperglycaemic state — CLINICAL CONTENT.
- * Transcribed verbatim from ICP v1.7 ("flowChart13"). Do not edit without
- * clinical sign-off.
+ * ICP v2.0 (2026 guideline). Based on ICP v1.7 ("flowChart13"). Only the
+ * glucose threshold changed (ICP B62 / A4; no other changes, A5). Do not edit
+ * without clinical sign-off.
  *
- * FLAG: docDef.js comments describe the HHS bolus as 10 mL/kg; this chart
- * says 20 mL/kg and the example output (1000 mL for 50 kg) matches 20 mL/kg.
- * The comment appears to be wrong — please confirm against the API.
+ * HHS bolus is 20 mL/kg (API config mlsPerKg.hhs is 20; the "10 mL/kg" in a
+ * docDef.js comment is wrong).
  */
 export default {
   section: "complications",
@@ -16,7 +16,7 @@ export default {
     {
       ul: [
         "Hypovolaemia",
-        "Marked hyperglycaemia (33.3mmol/L or more)",
+        "Marked hyperglycaemia (>33mmol/L)", // ICP B62 / A4
         "No significant hyperketonaemia (<3mmol/L) or acidosis (pH>7.3, bicarbonate >15mmol/L)",
         "Osmolality usually 320mosmol/kg or more",
         "Often altered consciousness",
@@ -38,8 +38,8 @@ export default {
   sodiumInfo: {
     ul: [
       "The goal is to promote a gradual decline in serum sodium concentration and osmolality",
-      // FLAG: "hemodynamic" is US spelling (British: haemodynamic). Transcribed as printed.
-      "As isotonic fluids are more effective in maintaining circulatory volume, isotonic saline should be restarted if perfusion and hemodynamic status appear inadequate as serum osmolality declines",
+      // spelling only: "hemodynamic" -> "haemodynamic" (UK English)
+      "As isotonic fluids are more effective in maintaining circulatory volume, isotonic saline should be restarted if perfusion and haemodynamic status appear inadequate as serum osmolality declines",
       "Serum sodium concentrations should be measured frequently and the sodium concentration in fluids adjusted to promote a gradual decline in corrected serum sodium concentration",
       "Mortality has been associated with failure of the corrected serum sodium concentration to decline with treatment, which may be an indication for haemodialysis",
       "Although there are no data to indicate an optimal rate of decline in serum sodium, 0.5mmol/L per hour has been recommended for hypernatraemic dehydration",

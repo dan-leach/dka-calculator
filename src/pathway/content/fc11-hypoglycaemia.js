@@ -1,16 +1,16 @@
 /**
  * Flow chart 11 – Hypoglycaemia — CLINICAL CONTENT.
- * Transcribed verbatim from ICP v1.7 ("flowChart1112", upper half).
+ * ICP v2.0 (2026 guideline). Based on ICP v1.7 ("flowChart1112", upper half).
  * Do not edit without clinical sign-off.
  */
 export default {
   section: "complications",
   title: "FLOW CHART 11 – HYPOGLYCAEMIA",
   start: "From\nMAIN PROTOCOL\nsection",
-  trigger: "Hypoglycaemia\n(Blood glucose <4mmol/L)",
-  bolus: "Give a bolus of **2 mL/kg of 10% Glucose**",
+  trigger: "Hypoglycaemia\n(Blood glucose 3.9mmol/L\nor below)", // ICP B58
+  bolus: "Give a bolus of **3 mL/kg of 10% Glucose**", // ICP B59
   volume: "Volume:",
-  volumeUnit: "ml",
+  volumeUnit: "mL",
   started: "Started:",
   // FLAG: the source placeholder here was "dd/mm/yy hh:mm"; every other chart
   // uses "hh:mm dd/mm/yyyy". Standardised to the UK four-digit-year format

@@ -83,6 +83,11 @@ const router = createRouter({
             name: "pathway-preview",
             component: () => import("../pathway/dev/PathwayPreview.vue"),
           },
+          {
+            path: "/algorithm-preview",
+            name: "algorithm-preview",
+            component: () => import("../algorithm/AlgorithmPreview.vue"),
+          },
         ]
       : []),
     {

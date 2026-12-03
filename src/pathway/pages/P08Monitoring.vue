@@ -36,7 +36,7 @@ const noTags = [41.2, 86.5, 125.5, 173];
     <StartNode :at="[73, 12.5, 28, 19]" :text="c.startFromInsulin" />
     <StartNode :at="[109, 12.5, 28, 19]" :text="c.startFromOngoing" />
 
-    <ProcessBox :at="[10, 39.5, 131, 17.5]" align="left" valign="top" pad="0.8mm 1mm" :text="c.nursing" />
+    <ProcessBox :at="[10, 39.5, 131, 21.5]" align="left" valign="top" pad="0.8mm 1mm" :text="c.nursing" />
     <Callout :at="[146, 28, 55.5, 32]" :tail="{ to: [141, 48.5], base: [[146, 42.5], [146, 48]] }" :text="c.picuInfo" />
 
     <ProcessBox :at="[10, 63.5, 190, 51]" align="left" valign="top" class="list" pad="0.6mm 1mm" :text="c.observations" />

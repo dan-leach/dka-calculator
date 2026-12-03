@@ -27,7 +27,8 @@ const c = computed(() => fill(c0, model.vars));
     <template #wires>
       <Wire :points="[[105, 38], [105, 52.8]]" />
       <Wire :points="[[105, 161], [105, 172.5], [54, 172.5], [54, 181.3]]" />
-      <Wire :points="[[75.5, 198.5], [105, 198.5], [105, 279.8]]" />
+      <Wire :points="[[75.5, 198.5], [105, 198.5], [105, 270.8]]" />
+      <Wire :points="[[105, 279], [105, 281.8]]" />
       <Wire :points="[[54, 215.5], [54, 237.3]]" />
       <Wire :points="[[54, 250.5], [54, 265], [105, 265]]" :arrow="false" />
       <!-- "Or" divider: broken around the word, as in the original -->
@@ -42,14 +43,17 @@ const c = computed(() => fill(c0, model.vars));
     <TextBlock :at="[102.4, 68.4]" size="xxl" class="or" :text="c.or" />
     <TextBlock :at="[126, 70]" size="l" :text="c.scan" />
 
-    <div class="audit-pill">
-      <span class="label">{{ c.auditId }}</span>
-      <span class="id">{{ model.audit.id }}</span>
-    </div>
+    <template v-if="!model.blank">
+      <div class="audit-pill">
+        <span class="label">{{ c.auditId }}</span>
+        <span class="id">{{ model.audit.id }}</span>
+      </div>
+      <TextBlock :at="[24.5, 120, 82]" size="l" class="loose" :text="c.identifiers" />
+      <TextBlock :at="[109.5, 136.8, 78]" size="l" :text="c.prefill" />
+    </template>
+    <!-- Blank ICP: no audit ID yet, so a retrospective episode is created -->
+    <TextBlock v-else :at="[24.5, 84, 80]" size="l" class="loose" :text="c.blank.noAuditId" />
     <QrCode :at="[124.2, 82.5, 52.9]" :value="model.audit.qrUrl" />
-
-    <TextBlock :at="[24.5, 120, 82]" size="l" class="loose" :text="c.identifiers" />
-    <TextBlock :at="[109.5, 136.8, 78]" size="l" :text="c.prefill" />
 
     <ProcessBox :at="[79, 148, 54.5, 13]" variant="sheet" class="dark-edge" align="left" pad="0 1mm" :text="c.tick" />
     <ProcessBox :at="[121.5, 151.5, 10.5, 6]" />
@@ -62,7 +66,9 @@ const c = computed(() => fill(c0, model.vars));
 
     <Callout :at="[111.5, 172, 89, 98.5]" class="factors" :text="c.factorsInfo" />
 
-    <EndNode :at="[89, 280, 32.5, 12.5]" :text="c.end" />
+    <!-- ICP B44 -->
+    <ProcessBox :at="[68, 271, 74, 8]" size="s" :text="c.diabetesTeam" />
+    <EndNode :at="[89, 282, 32.5, 12]" :text="c.end" />
     <SignOff :at="[144.5, 273, 56, 21.5]" />
   </PathwayPage>
 </template>

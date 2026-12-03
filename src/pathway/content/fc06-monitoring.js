@@ -1,6 +1,6 @@
 /**
  * Flow chart 6 – Monitoring & reviews — CLINICAL CONTENT.
- * Transcribed verbatim from ICP v1.7 ("flowChart6"). Monitoring frequencies
+ * ICP v2.0 (2026 guideline). Based on ICP v1.7 ("flowChart6"). Monitoring frequencies
  * and thresholds live in this file only. Do not edit without clinical sign-off.
  */
 export default {
@@ -10,8 +10,9 @@ export default {
   startFromOngoing: "From flow chart 7\nONGOING\nMANAGEMENT",
   nursing: [
     "**Consider where the child or young person should be nursed:**",
-    "Patients with DKA should be cared for with one-to-one nursing if:",
-    { ul: ["they are younger than 2 years or", "they have severe DKA (blood pH below 7.1)"] },
+    // ICP B30: "ideally on a paediatric HDU"; severe DKA as defined in guideline 5.2
+    "Patients with DKA should be cared for with one-to-one nursing, ideally on a paediatric high-dependency unit, if:",
+    { ul: ["they are younger than 2 years or", "they have severe DKA (pH <7.1 and/or bicarbonate <5mmol/L)"] },
     "If one-to-one nursing cannot be provided on HDU/general paediatric ward, consider transfer to PICU.",
   ],
   picuInfo: [
@@ -25,10 +26,11 @@ export default {
       ul: [
         "Strict fluid balance including oral fluids and urine output, using fluid balance charts (urinary catheterisation may be necessary in young/sick children)",
         "Hourly capillary blood glucose measurements",
-        "Capillary blood ketone levels every 1-2 hours",
+        "Hourly capillary blood ketone levels", // ICP B31
         "Hourly BP and basic observations",
         "Hourly level of consciousness initially, using the modified Glasgow Coma Score",
-        "In children < 2 years of age and in those with a pH <7.1 (at increased risk of cerebral oedema): Half-hourly neurological observations including the modified Glasgow Coma Score and heart rate",
+        // ICP B32: end point added (trigger unchanged, A8)
+        "In children < 2 years of age and in those with a pH <7.1 (at increased risk of cerebral oedema): Half-hourly neurological observations including the modified Glasgow Coma Score and heart rate. Continue for the first 12 hours of treatment (or up to 24 hours if concerns about cerebral oedema persist), then return to hourly",
         {
           text: "Report immediately to medical staff:",
           ul: [
@@ -62,13 +64,8 @@ export default {
           ],
         },
         "Ensure that each review is documented in the patient's medical notes, including the components described above.",
-        {
-          text: "Consider adjusting the total fluid rate using corrected sodium (Na_{corr}) (see also appendix 4, page 16) taking into account the circulation and patient's general condition and state of hydration:",
-          ul: [
-            "If the rise in Na_{corr} is >5mmol/L in 4-8 hrs it suggests too much fluid loss or insufficient replacement. Consider increasing the fluid rate",
-            "If there is a fall in Na_{corr} by more than 5mmol/L in 4-8 hrs it suggests too much fluid gain or too rapid replacement. Consider reducing the fluid rate",
-          ],
-        },
+        // ICP B35: guideline 9.2.4. (ICP B34: corrected sodium fluid-rate adjustment removed.)
+        "If DKA treatment continues beyond 12 hours, check phosphate, calcium and magnesium every 12 hours (see appendix 4).",
       ],
     },
   ],

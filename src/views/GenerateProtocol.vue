@@ -214,6 +214,10 @@ const generate = {
       client: config.value.client.version,
       icp: config.value.icp.version,
     };
+    // Which calculation set the API should apply: the HTML care pathway
+    // (ICP v2.0) is written for the 2026 guideline; the legacy pdfmake ICP
+    // (v1.7) for 2021. See docs/2026-guideline-implementation.md.
+    payload.guidelineVersion = useHtmlPathway ? "2026" : "2021";
     payload.clientDatetime = new Date();
     payload.clientUseragent = navigator.userAgent;
 

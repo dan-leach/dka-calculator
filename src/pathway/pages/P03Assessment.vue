@@ -46,7 +46,7 @@ const initialRows = [
 
     <StartNode :at="[90, 15.5, 28.5, 19]" size="l" :text="c.start" />
 
-    <Callout :at="[121, 18.5, 78.5, 41]" :tail="{ to: [117.6, 51], base: [[121, 45], [121, 52.5]] }">
+    <Callout :at="[120.5, 16.5, 80, 44]" :tail="{ to: [117.6, 51], base: [[120.5, 45], [120.5, 52.5]] }">
       <div class="features">
         <div>
           <p>{{ c.features.history.heading }}</p>

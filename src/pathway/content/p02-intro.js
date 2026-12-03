@@ -1,14 +1,13 @@
 /**
  * Introductory notes — CLINICAL CONTENT.
- * Transcribed verbatim from ICP v1.7 ("introductoryNotes"). Do not edit
- * wording without clinical sign-off.
+ * ICP v2.0. Based on ICP v1.7 ("introductoryNotes"). Do not edit wording
+ * without clinical sign-off.
  */
 export default {
   section: "none",
   heading: "INTRODUCTORY NOTES",
-  // FLAG: "appendicies" is misspelt in the source (also in "APPENDICIES SECTION" below).
   intro:
-    "This ICP is designed to be worked through and completed to aid with management decisions and to record important events. You should start with flow chart 1 - ASSESSMENT & DIAGNOSIS - on page 3, and proceed as shown in the guidance below. Remember to refer to the additional guidance in the appendicies if you are not already familiar with it.",
+    "This ICP is designed to be worked through and completed to aid with management decisions and to record important events. You should start with flow chart 1 - ASSESSMENT & DIAGNOSIS - on page 3, and proceed as shown in the guidance below. Remember to refer to the additional guidance in the appendices if you are not already familiar with it.",
   structured: "The flow charts are structured in a systematic way as follows:",
   legend: {
     start: { example: "From flow chart 1\nASSESSMENT &\nDIAGNOSIS", text: "Indicates the start of a flow chart, showing how it was reached." },
@@ -31,8 +30,7 @@ export default {
         ["Page 7 –", "Flow Chart 5 – INSULIN"],
         ["Page 8 –", "Flow Chart 6 – MONITORING & REVIEWS"],
         ["Page 9 –", "Flow Chart 7 – ONGOING MANAGEMENT"],
-        // FLAG: "RETROSEPCTIVE" is misspelt in the source (RETROSPECTIVE).
-        ["Page 10 –", "Flow Chart 8 – RETROSEPCTIVE AUDIT"],
+        ["Page 10 –", "Flow Chart 8 – RETROSPECTIVE AUDIT"], // ICP B2: typo
         ["Page 11 –", "Table 1 – SERIAL DATA SHEET"],
       ],
     },
@@ -49,13 +47,12 @@ export default {
     },
     {
       section: "appendix",
-      heading: "APPENDICIES SECTION",
-      // FLAG: Appendix 4 runs over pages 16–17; the index lists page 16 only.
+      heading: "APPENDICES SECTION", // ICP B2: typo; appendix 4 page range
       entries: [
-        ["Page 15 –", "Appendix 1 – GLASGOW COMA SCORE"],
+        ["Page 15 –", "Appendix 1 – GLASGOW COMA SCALE"], // ICP C1
         ["Page 15 –", "Appendix 2 – ESTIMATED WEIGHT TABLE"],
         ["Page 16 –", "Appendix 3 – MAKING UP IV FLUIDS"],
-        ["Page 16 –", "Appendix 4 – EXPLANATORY NOTES"],
+        ["Pages 16–18 –", "Appendix 4 – EXPLANATORY NOTES"],
       ],
     },
   ],

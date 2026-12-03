@@ -17,7 +17,6 @@ import Wire from "../components/Wire.vue";
 
 const { model } = usePathway();
 const c = computed(() => fill(c0, model.vars));
-const cap = model.caps.hhsBolus;
 // Blank bolus rows in the "additional boluses" box: [volume top, started top]
 const extraRows = [
   [138.5, 148.5],
@@ -48,11 +47,10 @@ const extraRows = [
     <ProcessBox :at="[28.5, 89, 76, 31]" variant="sheet" class="dark-edge" />
     <TextBlock :at="[29.5, 92.6, 74]" :text="c.initialBolus" />
     <TextBlock :at="[29.5, 99.6]" size="xl" :text="c.volume" />
-    <Field :at="[47.5, 98, 18, 9]" :value="model.values.hhsBolus" :capped="cap.capped" />
+    <Field :at="[47.5, 98, 18, 9]" :value="model.values.hhsBolus" />
     <TextBlock :at="[66.5, 99.6]" size="xl" :text="c.volumeUnit" />
     <TextBlock :at="[29.5, 109.3]" size="xl" :text="c.started" />
     <Field :at="[47.5, 108, 39.5, 9]" :placeholder="common.timeDate" />
-    <TextBlock v-if="cap.capped" :at="[29.5, 120.4, 36]" size="xs" colour="c-cap-alert" :text="cap.message" />
 
     <ProcessBox :at="[28.5, 125.5, 76, 55.5]" variant="sheet" class="dark-edge" />
     <TextBlock :at="[29.5, 129.3, 74]" :text="c.additionalBoluses" />

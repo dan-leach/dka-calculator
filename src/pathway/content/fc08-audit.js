@@ -1,14 +1,14 @@
 /**
  * Flow chart 8 – Retrospective audit — CONTENT.
- * Transcribed verbatim from ICP v1.7 ("flowChart8"). Do not edit without
- * sign-off.
+ * ICP v2.0 (2026 guideline). Based on ICP v1.7 ("flowChart8") and the blank
+ * v1.7 PDF. Do not edit without sign-off.
  *
  * FLAG: the preventable-factors list below is the printed list. The app's
  * audit form (src/assets/inputs/auditInputs.js) also offers "Lack of family
  * awareness of diabetes symptoms" under Missed/delayed diagnosis, which is not
  * printed here. "Concern insulin pump used incorrectly" and "Concern of
  * inadequate supervision by parent/carer" each appear under two headings.
- * "adherance" is misspelt in the source and in the app.
+ * "adherance" is still misspelt in the app (corrected here, ICP B45).
  */
 export default {
   section: "main",
@@ -24,6 +24,8 @@ export default {
   tick: "Tick when audit complete",
   question: "Were there any preventable factors which may have contributed to this episode of DKA?",
   actions: "Consider if any patient level or\nsystem level actions are required.",
+  // ICP B44 (and B43): guideline 10.4.3 – applies to every episode, so placed on the main path
+  diabetesTeam: "Alert the local diabetes team to this episode of DKA",
   factorsInfo: [
     "The following preventable/modifiable factors can be selected on the DKA Calculator:",
     "",
@@ -52,7 +54,7 @@ export default {
             "Concern of lack of adherence to usual insulin therapy by child/young person",
             "Suboptimal monitoring of glucose or ketones",
             "Sick day rules not followed optimally",
-            "Other adherance issue",
+            "Other adherence issue", // ICP B45: typo
           ],
         },
         { text: "Social factors", ul: ["Concern of inadequate supervision by parent/carer", "Language barrier", "Other social factor"] },
@@ -60,4 +62,8 @@ export default {
     },
   ],
   end: "End of DKA Pathway",
+  /** Blank ICP only (wording from the blank v1.7 PDF; ICP B45: "epsiode" corrected). */
+  blank: {
+    noAuditId: "When asked **'Do you have an Audit ID?'**\nselect **'No'** to create a retrospective episode.",
+  },
 };

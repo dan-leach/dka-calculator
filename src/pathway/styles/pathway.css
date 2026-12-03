@@ -85,6 +85,14 @@
   }
 }
 
+/* An undecided clinical item ({ pending } in content files). */
+.pathway .pw-pending {
+  background: var(--c-pending-bg);
+  outline: 0.4mm dashed var(--c-pending-border);
+  font-weight: bold;
+  list-style: none;
+}
+
 @media print {
   html,
   body {

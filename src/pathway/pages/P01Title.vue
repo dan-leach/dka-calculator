@@ -27,7 +27,17 @@ const m = model;
 
     <!-- Patient demographics (entered in the browser; never sent to the server) -->
     <ProcessBox :at="[11.5, 101.5, 89, 44]" variant="process" />
-    <div class="demographics">
+    <template v-if="m.blank">
+      <TextBlock :at="[11.5, 103.2, 89]" align="center" size="xs" :text="c.blank.demographicsHeading" />
+      <Field
+        v-for="(label, i) in c.blank.demographics"
+        :key="label"
+        :at="[15, 108.5 + i * 12, 82, 9.5]"
+        align="left"
+        :placeholder="label"
+      />
+    </template>
+    <div v-else class="demographics">
       <p>Name: {{ m.patient.name }}</p>
       <p>Date of birth: {{ m.patient.dob }}</p>
       <p>{{ m.patient.idLine }}</p>
@@ -37,8 +47,8 @@ const m = model;
 
     <ProcessBox :at="[108.5, 101.5, 88.5, 44]" variant="process" />
     <TextBlock :at="[108.5, 103, 88.5]" align="center" size="xl" bold :text="c.protocolStartedAt" />
-    <Field :at="[130, 113, 41.5, 10]" variant="calc" size="data" :value="m.protocolStart.time" />
-    <Field :at="[130, 129, 41.5, 10]" variant="calc" size="data" :value="m.protocolStart.date" />
+    <Field :at="[130, 113, 41.5, 10]" variant="calc" size="data" :value="m.protocolStart.time" :placeholder="c.blank.time" />
+    <Field :at="[130, 129, 41.5, 10]" variant="calc" size="data" :value="m.protocolStart.date" :placeholder="c.blank.date" />
 
     <Callout :at="[13, 155.5, 184, 57]" size="m">
       <div class="safety">
@@ -50,8 +60,14 @@ const m = model;
       </div>
     </Callout>
 
+    <!-- Blank ICP: pointer to the calculator -->
+    <div v-if="m.blank" class="inputs-check calculator">
+      <p class="calc-heading">{{ c.blank.calculatorHeading }}</p>
+      <p>{{ c.blank.calculator }}</p>
+    </div>
+
     <!-- Values used for the calculations, for the clinician to check -->
-    <div class="inputs-check">
+    <div v-else class="inputs-check">
       <p>{{ c.inputsCheckIntro }}</p>
       <div class="grid">
         <span>{{ m.inputsCheck.weight }}</span><span>{{ m.inputsCheck.pHBicarb }}</span>
@@ -112,6 +128,17 @@ const m = model;
   font-family: var(--font-data);
   font-size: var(--fs-m);
   line-height: 5.6mm;
+}
+.calculator {
+  font-family: var(--font-chart);
+  line-height: 1.2;
+}
+.calc-heading {
+  text-align: center;
+  font-size: var(--fs-xl);
+  color: var(--c-link);
+  text-decoration: underline;
+  margin-bottom: 1.5mm !important;
 }
 .grid {
   display: grid;

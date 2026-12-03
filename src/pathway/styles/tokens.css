@@ -40,6 +40,9 @@
   --c-connector: #000000;
   --c-path-highlight: #00ff2e; /* box drawn around the branch that applies */
   --c-cap-alert: #ff0000; /* asterisk + message when a value is capped */
+  --c-link: #0563c1; /* web address on the blank ICP title page */
+  --c-pending-bg: #fff176; /* undecided clinical item (must not reach production) */
+  --c-pending-border: #d50000;
   --c-watermark: rgba(255, 0, 0, 0.3);
 
   /* ── Section borders (one token per page via `section` prop) ──────── */

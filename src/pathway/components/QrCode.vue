@@ -29,7 +29,8 @@ const qr = computed(() => {
 });
 const style = computed(() => {
   const [x, y, s] = props.at;
-  return atStyle([x, y, s, s]);
+  // Above callouts (z-index 1): the serial data sheet QR sits on its info box.
+  return { ...atStyle([x, y, s, s]), zIndex: 2 };
 });
 </script>
 

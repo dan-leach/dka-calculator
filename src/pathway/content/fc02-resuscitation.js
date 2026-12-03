@@ -1,7 +1,7 @@
 /**
  * Flow chart 2 – Resuscitation — CLINICAL CONTENT.
- * Transcribed verbatim from ICP v1.7 ("flowChart2"). Bolus volumes are
- * calculated server-side; doses stated here are the printed guidance only.
+ * ICP v2.0 (2026 guideline). Based on ICP v1.7 ("flowChart2"). Bolus volumes
+ * are calculated server-side; doses stated here are the printed guidance only.
  * Do not edit without clinical sign-off.
  */
 export default {
@@ -11,41 +11,70 @@ export default {
   abc: [
     "**A:** Establish airway: Seek urgent anaesthetic review if unable to protect airway.\nIf child comatose: Insert NG tube on free drainage.",
     "",
-    "**B:** Give O_{2} 100% via face mask with reservoir bag (only omit if child very well).",
+    // ICP B8: 100% oxygen initially, then titrate
+    "**B:** Initially give O_{2} 100% via face mask with reservoir bag, then titrate to appropriate saturation targets once stable.",
     "",
     "**C:** Establish IV access (consider 2^{nd} cannula for later blood samples), take bloods (see box).\nCommence cardiac monitoring (peaked T waves may indicate hyperkalaemia).",
   ],
   weightInfo: ["For estimated weight:", { ul: ["Refer to appendix 2, page 15", "Ensure an accurate weight is obtained before starting maintenance fluids"] }],
   weight: { label: "Weight:", unit: "kg", type: "Actual / Estimated / Recent" },
   bloods: {
-    recommended: ["Recommended bloods:", { ul: ["Blood ketones", "Blood gas", "HbA1_{c}", "FBC, U+Es, CRP", "Lab glucose"] }],
-    newlyDiagnosed: ["For patients newly diagnosed:", { ul: ["TFTs", "TTG", "Additional bloods as per your local policy"] }],
+    // ICP B9: phosphate and calcium added; new diagnosis: islet antibodies and TPO added
+    recommended: ["Recommended bloods:", { ul: ["Blood ketones", "Blood gas", "HbA1_{c}", "FBC, U+Es, CRP", "Phosphate, calcium", "Lab glucose"] }],
+    newlyDiagnosed: ["For patients newly diagnosed:", { ul: ["TFTs, TPO", "TTG", "Islet antibodies", "Additional bloods as per your local policy"] }],
   },
   shockedQuestion: "Is the patient shocked?",
-  shockSigns: { ul: ["Tachycardia", "Prolonged central capillary refill", "Poor peripheral pulses", "Hypotension (late sign)"] },
+  // ICP B11: reworded to match guideline 3.3 (kept short; oliguria point not included)
+  shockSigns: [
+    "More reliable signs of shock in DKA:",
+    {
+      ul: [
+        "Low volume pulses, prolonged central capillary refill",
+        "Low or falling blood pressure",
+        "Reduced conscious level, significantly raised lactate",
+      ],
+    },
+    "Tachycardia, prolonged peripheral capillary refill and mottling are common in DKA without shock.",
+  ],
+  // ICP B7: new alert on flow chart 2 (guideline 3.1)
+  criticalCareWarning: [
+    "**Seek urgent critical care review if:**",
+    {
+      ul: [
+        "reduced or fluctuating level of consciousness and unable to protect airway",
+        "the child or young person appears critically unwell",
+        "you are unsure if the patient is shocked or not",
+        "not improving despite initial management",
+      ],
+    },
+  ],
   shockedWarning:
     "Shocked patients should be discussed with the most senior paediatrician or intensivist at the earliest opportunity.",
   shocked: {
-    // FLAG: this chart uses "ml"; flow charts 4 and 13 use "mL". Transcribed as printed.
-    bolus: "Shocked patients: 10 ml/kg bolus of 0.9% saline or plasmalyte over 15 minutes",
-    reassess: "Reassess: if still shocked further boluses of 10ml/kg (up to total of 40ml/kg) may be given",
+    // ICP B12: isotonic crystalloid (balanced fluids preferred), maximum 500 mL per bolus
+    bolus: "Shocked patients: 10 mL/kg bolus (maximum 500 mL) of isotonic crystalloid (balanced fluids preferred) over 15 minutes",
+    reassess: "Reassess: if still shocked further boluses of 10 mL/kg (maximum 500 mL each, up to a total of 40 mL/kg) may be given",
     escalate: "If still shocked consider inotropes and critical care escalation",
   },
   notShocked: {
-    bolus: "All non-shocked children with mild, moderate or severe DKA should receive a 10ml/kg bolus of 0.9% saline over 30 minutes",
+    // ICP B13: "initial fluids" (not "bolus"), maximum 1000 mL, isotonic crystalloid
+    bolus: "All non-shocked children with mild, moderate or severe DKA should receive initial fluids of 10 mL/kg (maximum 1000 mL) of isotonic crystalloid (balanced fluids preferred) over 30 minutes",
   },
   volume: "Volume:",
-  volumeUnit: "ml",
+  volumeUnit: "mL",
   started: "Started:",
   perfusionInfo:
-    "Whilst excessive fluid should be avoided because of the risk of cerebral oedema, it is important to ensure that the circulation is adequate and fluid should be given to support this. Cerebral perfusion is dependent on both perfusion pressure ~**and**~ intracranial pressure, and hypotension will exacerbate the risk of brain injury.",
+    // ICP B15: "because of the risk of cerebral oedema" removed
+    "Whilst excessive fluid should be avoided, it is important to ensure that the circulation is adequate and fluid should be given to support this. Cerebral perfusion is dependent on both perfusion pressure ~**and**~ intracranial pressure, and hypotension will exacerbate the risk of brain injury.",
   subtractInfo:
-    "A bolus given on this arm is later subtracted from the calculated fluid deficit, whereas boluses for shocked patients are not. See page 6 for details.",
+    // ICP B14: "bolus" -> "initial fluids"
+    "Initial fluids given on this arm are later subtracted from the calculated fluid deficit, whereas boluses for shocked patients are not. See page 6 for details.",
   bicarbonateWarning: "Do NOT give IV sodium bicarbonate to patients with DKA. See appendix 4, page 17, for more information.",
   ngWarning: "Consider placing NG tube to reduce the risk of aspiration in patients with reduced conscious level",
   cerebralOedema: [
     "**D:** Consider if cerebral oedema may be present",
-    "Early manifestations: headache, agitation/irritability, unexpected fall in heart rate, rise in blood pressure\nAdditional manifestations: deterioration in conscious level, abnormal breathing pattern, oculomotor palsies, abnormal posturing, pupil inequalities or dilatation",
+    // ICP B16: early signs extended to match guideline 11.1.3
+    "Early manifestations: headache, vomiting, agitation/irritability, lethargy, incontinence, unexpected fall in heart rate (>20 bpm, not due to resuscitation or sleep), rise in blood pressure, concern about fluctuating or deteriorating conscious level\nAdditional manifestations: deterioration in conscious level, abnormal breathing pattern, oculomotor palsies, abnormal posturing, pupil inequalities or dilatation",
   ],
   oedemaQuestion: "Features of\ncerebral\noedema?",
   endNo: "Go to flow chart 3\nSECONDARY REVIEW\nPage 5",

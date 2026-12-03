@@ -16,14 +16,7 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 5000,
-    allowedHosts: true,
-    proxy: {
-      '/api-proxy': {
-        target: 'https://api.dka-calculator.co.uk',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api-proxy/, ''),
-        secure: true
-      }
-    }
+    allowedHosts: true
+    // No API proxy: the client calls the API directly (see src/assets/fetchConfig.js)
   }
 })

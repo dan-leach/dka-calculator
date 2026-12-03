@@ -3,14 +3,16 @@
  * Fetches the application configuration from the remote API and exposes it as
  * a reactive Vue ref consumed throughout the app via import.
  *
- * Environment detection:
- *   - Development  (localhost or a URL containing "dev."):
- *       Requests are proxied through /api-proxy/config (see vite.config.js)
- *       to avoid CORS issues. If the API is unreachable the app falls back
- *       to public/localConfig.json so development can continue offline.
- *   - Production:
- *       Requests go directly to https://api.dka-calculator.co.uk/config.
- *       No fallback is attempted; a failure surfaces an error to the user.
+ * API target (see apiUrl below): /config and every POST route (api.js) go
+ * directly to one base URL:
+ *   - Vite dev server (`npm run dev`): http://localhost:3000/ (the local API,
+ *       see dka-calculator-api/docs/LOCAL-DEV.md)
+ *   - Builds (`npm run build`, deployed to Kualo): https://api.dka-calculator.co.uk/
+ *   - Either can be overridden with VITE_API_URL (see .env.example).
+ *
+ * Development (localhost or a URL containing "dev."): if the API is
+ * unreachable the app falls back to public/localConfig.json so development can
+ * continue offline. Production: no fallback; a failure surfaces an error.
  *
  * Version constants below (clientVersion, icpVersion, etc.) are maintained
  * here rather than in the API so that client and ICP releases can be tracked
@@ -27,24 +29,53 @@ const clientUnderDevelopment =
 const clientVersion = "2.9";
 const clientLastUpdated = "2026-01-20";
 
-// Set ICP version here.
-const icpVersion = "1.7";
-const icpLastUpdated = "2025-12-21";
-const icpIsDraft = false;
-
 /**
  * Which renderer builds the care pathway:
- *   "html"    – HTML/CSS pages printed from the browser (src/pathway/)
- *   "pdfmake" – legacy pdfmake PDF built on the Lucidchart background images
- * The HTML renderer is enabled in development only until its pages have been
- * clinically checked and signed off against ICP v1.7. After sign-off, set this
- * to "html" for production as well.
+ *   "html"    – ICP v2.0 (2026 guideline): HTML/CSS pages printed from the
+ *               browser (src/pathway/); needs the API's 2026 calculation set
+ *   "pdfmake" – ICP v1.7 (2021 guideline): legacy pdfmake PDF built on the
+ *               Lucidchart background images; uses the 2021 calculation set
+ * The HTML renderer is enabled in development only until ICP v2.0 has been
+ * clinically signed off and the API's 2026 calculations are live. Then set
+ * this to "html" for production as well (see docs/2026-guideline-implementation.md).
  */
 const pathwayRenderer = clientUnderDevelopment ? "html" : "pdfmake";
 
-const url = clientUnderDevelopment
-  ? "/api-proxy/config"
-  : "https://api.dka-calculator.co.uk/config";
+// Set ICP version here (one entry per renderer).
+const ICP_VERSIONS = {
+  html: { version: "2.0", lastUpdated: "2026-12-03", isDraft: true },
+  pdfmake: { version: "1.7", lastUpdated: "2025-12-21", isDraft: false },
+};
+const icpVersion = ICP_VERSIONS[pathwayRenderer].version;
+const icpLastUpdated = ICP_VERSIONS[pathwayRenderer].lastUpdated;
+const icpIsDraft = ICP_VERSIONS[pathwayRenderer].isDraft;
+
+/**
+ * Base URL of the API, used for /config and every POST route (see api.js).
+ * The single place the client decides which API it talks to:
+ *   - Vite dev server: the local API, so development never writes to the hosted databases
+ *   - builds: the production API
+ * Set VITE_API_URL to override either (e.g. in .env.development.local, or in
+ * the environment when running `npm run build`). A trailing slash is added if
+ * missing, because routes are appended without a leading slash.
+ */
+const DEFAULT_API_URL = import.meta.env.DEV
+  ? "http://localhost:3000/"
+  : "https://api.dka-calculator.co.uk/";
+const apiUrl = (import.meta.env.VITE_API_URL || DEFAULT_API_URL).replace(
+  /\/?$/,
+  "/"
+);
+
+const url = apiUrl + "config";
+
+/**
+ * Points API calls (see api.js) at apiUrl, replacing the api.url supplied by
+ * /config or by the fallback config, so the client always uses one target.
+ */
+function applyApiUrl() {
+  config.value.api.url = apiUrl;
+}
 
 const timeoutDuration = 15000;
 
@@ -59,7 +90,8 @@ const timeoutDuration = 15000;
  * @throws {Array<{msg: string}>} Array of error message objects on failure.
  */
 async function fetchConfig() {
-  if (clientUnderDevelopment) console.log("***CLIENT DEV MODE ACTIVE***");
+  if (clientUnderDevelopment)
+    console.log(`***CLIENT DEV MODE ACTIVE*** API: ${apiUrl}`);
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutDuration);
@@ -78,6 +110,7 @@ async function fetchConfig() {
 
     const jsonResponse = await response.json();
     config.value = jsonResponse;
+    applyApiUrl();
 
     config.value.client.version = clientVersion;
     config.value.client.lastUpdated = clientLastUpdated;
@@ -98,6 +131,7 @@ async function fetchConfig() {
         const fallbackResponse = await fetch("/localConfig.json");
         const fallbackConfig = await fallbackResponse.json();
         config.value = fallbackConfig;
+        applyApiUrl();
         config.value.client.version = clientVersion;
         config.value.client.lastUpdated = clientLastUpdated;
         config.value.client.underDevelopment = clientUnderDevelopment;

@@ -20,6 +20,7 @@ import P14Hhs from "./P14Hhs.vue";
 import P15AppendixGcsWeight from "./P15AppendixGcsWeight.vue";
 import P16AppendixFluidsNotes from "./P16AppendixFluidsNotes.vue";
 import P17AppendixNotesContinued from "./P17AppendixNotesContinued.vue";
+import P18AppendixNotesEnd from "./P18AppendixNotesEnd.vue";
 
 export const pages = [
   P01Title, // title page
@@ -38,5 +39,6 @@ export const pages = [
   P14Hhs, // flow chart 13
   P15AppendixGcsWeight, // appendices 1 & 2
   P16AppendixFluidsNotes, // appendices 3 & 4
-  P17AppendixNotesContinued, // appendix 4 (cont.) & disclaimer
+  P17AppendixNotesContinued, // appendix 4 (cont.)
+  P18AppendixNotesEnd, // appendix 4 (cont.) & disclaimer
 ];

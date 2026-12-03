@@ -16,6 +16,9 @@
  *   { ul: ["item", "item"] }      bulleted list (disc)
  *   { ul: [{ text: "item", ul: ["sub-item"] }] }   nested list (circle)
  *   ""                            an empty line (spacer)
+ *   { pending: "text" }           an undecided clinical item: printed in a
+ *                                 highlighted, dashed box (also allowed as a
+ *                                 list item). Never ship one to production.
  */
 import { h } from "vue";
 
@@ -61,7 +64,9 @@ function renderList(items) {
     items.map((item) =>
       typeof item === "string"
         ? h("li", renderInline(item))
-        : h("li", [...renderInline(item.text), item.ul ? renderList(item.ul) : null]),
+        : item.pending
+          ? h("li", { class: "pw-pending" }, renderInline(item.pending))
+          : h("li", [...renderInline(item.text), item.ul ? renderList(item.ul) : null]),
     ),
   );
 }
@@ -74,5 +79,6 @@ export function renderBlocks(content) {
     return [h("p", content === "" ? [h("br")] : renderInline(content))];
   }
   if (content.ul) return [renderList(content.ul)];
+  if (content.pending) return [h("p", { class: "pw-pending" }, renderInline(content.pending))];
   throw new Error(`Unrecognised content block: ${JSON.stringify(content)}`);
 }

@@ -28,12 +28,12 @@ import Wire from "../components/Wire.vue";
       <Wire :points="[[130, 165], [117.3, 165]]" />
       <Wire :points="[[93, 165], [79.8, 165]]" />
       <Wire :points="[[105, 177.5], [105, 184.3]]" />
-      <Wire :points="[[105, 222.5], [105, 228.3]]" />
-      <Wire :points="[[105, 243], [105, 256.3]]" />
+      <Wire :points="[[105, 231.5], [105, 235.8]]" />
+      <Wire :points="[[105, 250.5], [105, 257.3]]" />
     </template>
 
     <StartNode :at="[91, 19, 28, 18.5]" :text="c.start" />
-    <Callout :at="[127, 19, 74, 31]" size="xs" class="dense" :tail="{ to: [130, 55.5], base: [[131, 50], [138, 50]] }" :text="c.notImprovingInfo" />
+    <Callout :at="[124, 16.5, 77, 33]" size="xs" class="dense" :tail="{ to: [130, 55.5], base: [[131, 49.5], [138, 49.5]] }" :text="c.notImprovingInfo" />
 
     <Decision :at="[93, 49.5, 24, 18.5]" size="xs" :text="c.glucose14" />
     <PathLabel :at="[128.5, 58.5]" :text="common.no" />
@@ -78,20 +78,23 @@ import Wire from "../components/Wire.vue";
     <EndNode :at="[46, 158, 33.5, 14.5]" :text="c.returnToMonitoring" />
     <PathLabel :at="[105, 179.5]" :text="common.yes" />
 
-    <ProcessBox :at="[38, 184.5, 133, 38]" variant="process" />
+    <ProcessBox :at="[38, 184.5, 133, 47]" variant="process" />
     <TextBlock :at="[38, 186, 133]" align="center" :text="c.switchToSc.heading" />
-    <TextBlock :at="[38, 192.4, 133]" align="center" :text="c.switchToSc.timing" />
-    <TextBlock :at="[44.5, 197.8]" :text="c.switchToSc.scStarted" />
-    <Field :at="[60, 198, 34, 10.5]" :placeholder="common.timeDate" placeholder-size="m" />
-    <TextBlock :at="[113, 197.8]" :text="c.switchToSc.ivStopped" />
-    <Field :at="[130, 198, 34.5, 10.5]" :placeholder="common.timeDate" placeholder-size="m" />
-    <TextBlock :at="[39, 211.4, 131]" :text="c.switchToSc.regimen" />
+    <TextBlock :at="[38, 191.6, 133]" align="center" :text="c.switchToSc.timing" />
+    <!-- ICP B40 -->
+    <TextBlock :at="[38, 196.2, 133]" align="center" :text="c.switchToSc.ivFluids" />
+    <TextBlock :at="[38, 200.8, 133]" align="center" :text="c.switchToSc.longActing" />
+    <TextBlock :at="[44.5, 206]" :text="c.switchToSc.scStarted" />
+    <Field :at="[60, 206.2, 34, 10.5]" :placeholder="common.timeDate" placeholder-size="m" />
+    <TextBlock :at="[113, 206]" :text="c.switchToSc.ivStopped" />
+    <Field :at="[130, 206.2, 34.5, 10.5]" :placeholder="common.timeDate" placeholder-size="m" />
+    <TextBlock :at="[39, 220.2, 131]" :text="c.switchToSc.regimen" />
 
-    <Callout :at="[8, 228, 39, 35.5]" size="xs" class="dense" :tail="{ to: [40, 219], base: [[32, 228], [40, 228]] }" :text="c.pumpInfo" />
-    <ProcessBox :at="[55, 228.5, 99.5, 14.5]" :text="c.ongoing" />
-    <Callout :at="[164.5, 230, 35.5, 25.5]" size="xs" class="dense" :tail="{ to: [166, 222], base: [[168.5, 230], [175, 230]] }" :text="c.ivToScInfo" />
+    <Callout :at="[8, 235, 39, 35.5]" size="xs" class="dense" :tail="{ to: [40, 231.5], base: [[32, 235], [40, 235]] }" :text="c.pumpInfo" />
+    <ProcessBox :at="[55, 236, 99.5, 14.5]" :text="c.ongoing" />
+    <Callout :at="[164.5, 236, 35.5, 25.5]" size="xs" class="dense" :tail="{ to: [166, 231.5], base: [[168.5, 236], [175, 236]] }" :text="c.ivToScInfo" />
 
-    <EndNode :at="[88.5, 256.5, 33, 16]" :text="c.end" />
+    <EndNode :at="[88.5, 257.5, 33, 16]" :text="c.end" />
     <SignOff :at="[144.5, 272.5, 56, 22]" />
   </PathwayPage>
 </template>

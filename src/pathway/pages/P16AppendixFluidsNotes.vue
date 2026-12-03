@@ -37,6 +37,10 @@ const c = computed(() => fill(c0, model.vars));
       <div class="formula-row"><Formula :tokens="formulae.correctedSodium" /></div>
       <p v-for="p in c.notes.sodium.after" :key="p">{{ p }}</p>
       <div class="gap" />
+      <!-- ICP C5 -->
+      <h4>{{ c.notes.hypernatraemia.heading }}</h4>
+      <p v-for="p in c.notes.hypernatraemia.body" :key="p">{{ p }}</p>
+      <div class="gap" />
       <h4>{{ c.notes.chloride.heading }}</h4>
       <p v-for="p in c.notes.chloride.body" :key="p">{{ p }}</p>
     </AppendixBody>

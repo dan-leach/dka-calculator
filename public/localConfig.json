@@ -2,7 +2,7 @@
   "appName": "DKA Calculator",
   "disclaimer": "This calculator is intended for use by healthcare professionals only. It is not a substitute for clinical judgement. Always refer to current BSPED guidelines.",
   "api": {
-    "url": "https://api.dka-calculator.co.uk",
+    "url": "http://localhost:3000/",
     "version": "2.0",
     "lastUpdated": "2026-01-20",
     "underDevelopment": false,

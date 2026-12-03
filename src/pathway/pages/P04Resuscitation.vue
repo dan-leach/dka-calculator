@@ -19,7 +19,8 @@ import Wire from "../components/Wire.vue";
 
 const { model } = usePathway();
 const v = model.values;
-const bolusCapped = model.caps.bolus.capped;
+const shockCap = model.caps.shockBolus;
+const initialCap = model.caps.initialFluids;
 const YES = [79.5, 141.5];
 const NO = [133.5, 141.5];
 const shockTag = model.branch.shocked ? YES : NO;
@@ -36,7 +37,7 @@ const repeatBolusRows = [188.5, 199, 209.5];
       <Wire :points="[[105, 141.5], [154, 141.5], [154, 149.8]]" />
       <Wire :points="[[57, 226], [57, 238], [154, 238], [154, 188]]" :arrow="false" />
       <Wire :points="[[105, 238], [105, 244.8]]" />
-      <Wire :points="[[75, 264], [75, 272.8]]" />
+      <Wire :points="[[75, 266.5], [75, 272.8]]" />
       <Wire :points="[[62.5, 282], [46.7, 282]]" />
       <Wire :points="[[87.5, 282], [102.3, 282]]" />
     </template>
@@ -48,8 +49,8 @@ const repeatBolusRows = [188.5, 199, 209.5];
     <Callout :at="[12.5, 82, 60.5, 17]" :tail="{ to: [81, 87], base: [[73, 85], [73, 89.5]] }" :text="c.weightInfo" />
     <ProcessBox :at="[81, 82, 48, 23]" />
     <TextBlock :at="[82.5, 85.8]" size="xl" :text="c.weight.label" />
-    <Field :at="[100, 84, 16.5, 8.5]" :value="v.weight" />
-    <TextBlock :at="[117.5, 85.8]" size="xl" :text="c.weight.unit" />
+    <Field :at="[99.5, 84, 20, 8.5]" :value="v.weight" />
+    <TextBlock :at="[120.5, 85.8]" size="xl" :text="c.weight.unit" />
     <TextBlock :at="[81, 94.3, 48]" align="center" size="l" :text="c.weight.type" />
 
     <Callout :at="[133.5, 81, 67.5, 28]" :tail="{ to: [158.5, 72], base: [[155, 81], [162, 81]] }">
@@ -60,49 +61,47 @@ const repeatBolusRows = [188.5, 199, 209.5];
     </Callout>
 
     <Decision :at="[93, 115, 24, 19.5]" italic :text="c.shockedQuestion" />
-    <Callout :at="[127, 114, 57, 19.5]" valign="center" :tail="{ to: [117.3, 126.5], base: [[127, 119.5], [127, 126]] }" :text="c.shockSigns" />
+    <Callout :at="[126, 110.5, 75, 22]" size="xs" class="dense" valign="center" :tail="{ to: [117.3, 126.5], base: [[126, 119.5], [126, 126]] }" :text="c.shockSigns" />
+    <Callout kind="warning" :at="[6, 100.5, 74, 21.5]" size="xs" class="dense" :text="c.criticalCareWarning" />
     <Callout
       kind="warning"
-      :at="[17.5, 120, 42.5, 19]"
-      :tail="{ to: [36, 150.5], base: [[34, 139], [42.5, 139]] }"
+      :at="[12, 124.5, 56, 13]"
+      size="xs"
+      :tail="{ to: [36, 150.5], base: [[33, 137.5], [41, 137.5]] }"
       :text="c.shockedWarning"
     />
 
     <PathLabel :at="YES" :text="common.yes" />
     <PathLabel :at="NO" :text="common.no" />
-    <PathHighlight :at="[shockTag[0] - 8.5, shockTag[1] - 8, 17, 16]" />
+    <PathHighlight v-if="!model.blank" :at="[shockTag[0] - 8.5, shockTag[1] - 8, 17, 16]" />
 
     <!-- Shocked arm -->
     <ProcessBox :at="[13, 150, 88, 76]" />
     <TextBlock :at="[14, 152.5, 86]" :text="c.shocked.bolus" />
     <TextBlock :at="[14, 159.8]" size="xl" :text="c.volume" />
-    <Field :at="[32, 159, 16, 8.5]" :value="v.bolus" :capped="bolusCapped" />
+    <Field :at="[32, 159, 16, 8.5]" :value="v.shockBolus" :capped="shockCap.capped" />
     <TextBlock :at="[51, 159.8]" size="xl" :text="c.volumeUnit" />
     <TextBlock :at="[14, 169.2]" size="xl" :text="c.started" />
     <Field :at="[31.5, 168.5, 40.5, 9]" :placeholder="common.timeDate" />
     <TextBlock :at="[14, 179.6, 86]" :text="c.shocked.reassess" />
     <template v-for="y in repeatBolusRows" :key="y">
       <TextBlock :at="[14, y + 0.8]" size="xl" :text="c.volume" />
-      <Field :at="[32, y, 16, 8.5]" :value="v.bolus" :capped="bolusCapped" />
+      <Field :at="[32, y, 16, 8.5]" :value="v.shockBolus" :capped="shockCap.capped" />
       <TextBlock :at="[49.5, y + 0.8]" size="xl" :text="c.volumeUnit" />
       <Field :at="[55.5, y, 39.5, 8.5]" :placeholder="common.timeDate" />
     </template>
     <TextBlock :at="[14, 220.6, 86]" :text="c.shocked.escalate" />
-    <TextBlock
-      v-if="bolusCapped"
-      :at="[13, 226.6, 43]"
-      colour="c-cap-alert"
-      :text="model.caps.bolus.message"
-    />
+    <TextBlock v-if="shockCap.capped" :at="[13, 226.6, 43]" colour="c-cap-alert" :text="shockCap.message" />
 
     <!-- Non-shocked arm -->
     <ProcessBox :at="[110, 150, 87.5, 38]" />
-    <TextBlock :at="[111, 153, 86]" :text="c.notShocked.bolus" />
-    <TextBlock :at="[111, 162.8]" size="xl" :text="c.volume" />
-    <Field :at="[130, 162, 16, 8.5]" :value="v.bolus" :capped="bolusCapped" />
-    <TextBlock :at="[148, 162.8]" size="xl" :text="c.volumeUnit" />
-    <TextBlock :at="[111, 172.3]" size="xl" :text="c.started" />
-    <Field :at="[130.5, 171.5, 39.5, 9]" :placeholder="common.timeDate" />
+    <TextBlock :at="[111, 151.5, 86]" :text="c.notShocked.bolus" />
+    <TextBlock :at="[111, 164.3]" size="xl" :text="c.volume" />
+    <Field :at="[130, 163.5, 19, 8.5]" :value="v.initialFluids" :capped="initialCap.capped" />
+    <TextBlock :at="[150.5, 164.3]" size="xl" :text="c.volumeUnit" />
+    <TextBlock v-if="initialCap.capped" :at="[160, 163.2, 36.5]" size="xs" colour="c-cap-alert" :text="initialCap.message" />
+    <TextBlock :at="[111, 174.3]" size="xl" :text="c.started" />
+    <Field :at="[130.5, 173.5, 39.5, 9]" :placeholder="common.timeDate" />
 
     <Callout :at="[106.5, 190.5, 42.5, 42.5]" :tail="{ to: [100.5, 208.5], base: [[106.5, 205], [106.5, 212]] }" :text="c.perfusionInfo" />
     <Callout :at="[161.5, 191.5, 35.5, 23.5]" size="xs" :tail="{ to: [183.5, 187.5], base: [[183, 191.5], [189, 191.5]] }" :text="c.subtractInfo" />
@@ -112,9 +111,9 @@ const repeatBolusRows = [188.5, 199, 209.5];
       :tail="{ to: [163.5, 245], base: [[164.5, 239.5], [172, 239.5]] }"
       :text="c.bicarbonateWarning"
     />
-    <Callout kind="warning" :at="[6, 239.5, 28.5, 21.5]" size="xs" :tail="{ to: [37.5, 251], base: [[34.5, 248], [34.5, 253.5]] }" :text="c.ngWarning" />
+    <Callout kind="warning" :at="[5, 239.5, 28, 21.5]" size="xs" :tail="{ to: [36, 251], base: [[33, 248], [33, 253.5]] }" :text="c.ngWarning" />
 
-    <ProcessBox :at="[37.5, 245, 135, 19]" class="abc" :text="c.cerebralOedema" />
+    <ProcessBox :at="[36, 245, 152, 21.5]" size="xs" class="abc dense" :text="c.cerebralOedema" />
 
     <Decision :at="[62.5, 273, 25, 18.5]" :text="c.oedemaQuestion" />
     <PathLabel :at="[56.5, 282]" :text="common.no" />
@@ -126,6 +125,9 @@ const repeatBolusRows = [188.5, 199, 209.5];
 </template>
 
 <style scoped>
+.dense {
+  line-height: 1.05;
+}
 .abc :deep(strong) {
   font-size: var(--fs-l);
 }

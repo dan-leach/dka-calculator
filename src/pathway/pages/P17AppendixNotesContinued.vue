@@ -1,5 +1,5 @@
 <script setup>
-/** Page 17 – Appendix 4 continued, disclaimer and end of pathway. Wording: content/appendices.js. */
+/** Page 17 – Appendix 4 continued. Wording: content/appendices.js. */
 import { computed } from "vue";
 import c0 from "../content/appendices.js";
 import formulae from "../content/formulae.js";
@@ -7,7 +7,9 @@ import { fill } from "../lib/fill.js";
 import { usePathway } from "../lib/context.js";
 import PathwayPage from "../components/PathwayPage.vue";
 import AppendixBody from "../components/AppendixBody.vue";
+import AppendixSections from "../components/AppendixSections.vue";
 import Formula from "../components/Formula.vue";
+import { SPLIT } from "./appendix4Split.js";
 
 const { model } = usePathway();
 const c = computed(() => fill(c0, model.vars));
@@ -27,22 +29,7 @@ const n = computed(() => c.value.notes);
       <div class="formula-row"><Formula :tokens="formulae.baseExcessAlbumin" /></div>
       <div class="gap" />
 
-      <template v-for="s in n.sections" :key="s.heading">
-        <h4>{{ s.heading }}</h4>
-        <p v-for="p in s.body" :key="p">{{ p }}</p>
-        <div class="gap" />
-      </template>
-
-      <h4>{{ c.disclaimer.heading }}</h4>
-      <p>{{ c.disclaimer.body }}</p>
-      <div class="gap" /><div class="gap" />
-      <h4 class="centre">{{ c.end }}</h4>
+      <AppendixSections :sections="n.sections.slice(0, SPLIT)" />
     </AppendixBody>
   </PathwayPage>
 </template>
-
-<style scoped>
-.centre {
-  text-align: center;
-}
-</style>

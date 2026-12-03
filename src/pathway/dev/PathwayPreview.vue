@@ -4,7 +4,8 @@
  * Registered only when import.meta.env.DEV (see router/index.js).
  *
  * Query parameters:
- *   fixture=a|b   which synthetic case to render (default a)
+ *   fixture=a|b|c which synthetic case to render (default a)
+ *   blank=1       the blank ICP (no patient data or calculated values)
  *   overlay=1     draw the original Lucidchart images over each page
  *   page=3,4      render only these pages
  *   watermark=1   show the development watermark
@@ -12,14 +13,15 @@
 import { computed, ref, onMounted } from "vue";
 import { useRoute } from "vue-router";
 import PathwayDocument from "../PathwayDocument.vue";
-import { buildPathwayModel } from "../model/buildPathwayModel.js";
-import { fixtures } from "./fixtures.js";
+import { buildPathwayModel, buildBlankPathwayModel } from "../model/buildPathwayModel.js";
+import { fixtures, blankConfig } from "./fixtures.js";
 
 const route = useRoute();
 const fixtureKey = String(route.query.fixture || "a");
 const fixture = structuredClone(fixtures[fixtureKey] || fixtures.a);
 if (route.query.watermark === "1") fixture.config.client.underDevelopment = true;
-const model = buildPathwayModel(fixture);
+const model =
+  route.query.blank === "1" ? buildBlankPathwayModel(structuredClone(blankConfig)) : buildPathwayModel(fixture);
 const only = computed(() =>
   String(route.query.page || "")
     .split(",")
@@ -35,9 +37,10 @@ const overlays = ref(null);
  */
 function checkOverflow() {
   const boxes = document.querySelectorAll(
-    ".pathway .pw-box, .pathway .bubble, .pathway .pw-end, .pathway .pw-field, .pathway .pw-decision .label",
+    ".pathway .pw-box, .pathway .bubble, .pathway .pw-end, .pathway .pw-field, .pathway .pw-decision .label, .pathway .pw-appendix",
   );
   let n = 0;
+  const found = [];
   const icons = [...document.querySelectorAll(".pathway .pw-icon")];
 
   // Text running underneath an "i" / warning icon.
@@ -59,7 +62,9 @@ function checkOverflow() {
     if (hit) {
       host.style.outline = "0.6mm dashed magenta";
       const page = host.closest("[data-page]")?.dataset.page;
-      console.warn(`PATHWAY OVERFLOW page ${page} (icon over text): "${host.textContent.trim().slice(0, 60)}"`);
+      const msg = `page ${page} (icon over text): "${host.textContent.trim().slice(0, 60)}"`;
+      console.warn(`PATHWAY OVERFLOW ${msg}`);
+      found.push(msg);
       n++;
     }
   }
@@ -70,12 +75,17 @@ function checkOverflow() {
     if (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) {
       el.style.outline = "0.6mm dashed magenta";
       const page = el.closest("[data-page]")?.dataset.page;
-      console.warn(`PATHWAY OVERFLOW page ${page}: "${el.textContent.trim().slice(0, 60)}"`);
+      const msg = `page ${page}: "${el.textContent.trim().slice(0, 60)}"`;
+      console.warn(`PATHWAY OVERFLOW ${msg}`);
+      found.push(msg);
       n++;
     }
   }
   icons.forEach((i) => (i.style.display = ""));
   console.info(`PATHWAY OVERFLOW CHECK: ${n} overflowing box(es)`);
+  // Also exposed on the page for headless checks (chrome --dump-dom).
+  document.documentElement.dataset.pathwayOverflow = String(n);
+  document.documentElement.dataset.pathwayOverflowList = found.join(" | ");
 }
 
 onMounted(async () => {

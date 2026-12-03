@@ -1,61 +1,87 @@
 /**
- * Appendices 1–4 and disclaimer (pages 15–17) — CLINICAL CONTENT.
- * Copied verbatim from the strings in docDef.js (these pages were already
- * text, not images). Do not edit without clinical sign-off.
+ * Appendices 1–4 and disclaimer — CLINICAL CONTENT.
+ * ICP v2.0 (2026 guideline). Based on the ICP v1.7 appendix text (docDef.js).
+ * Review IDs (e.g. "ICP C6") refer to the ICP v1.7 review against the 2026
+ * guideline. Do not edit without clinical sign-off.
+ *
+ * {placeholders} are filled from config at run time (see lib/fill.js).
  */
 export default {
   section: "appendix",
 
+  /** ICP C1: paediatric GCS (Adelaide/APLS variant), guideline 13.3. */
   gcs: {
-    heading: "APPENDIX 1 - GLASGOW COMA SCORE",
-    motorEye: {
-      headings: ["Best Motor Response", "Eye Opening"],
-      rows: [
-        ["1 = none", "1 = none"],
-        ["2 = extensor response to pain", "2 = to pain"],
-        ["3 = abnormal flexion to pain", "3 = to speech"],
-        ["4 = withdraws from pain", "4 = spontaneous"],
-        ["5 = localises pain", ""],
-        ["6 = responds to commands", ""],
-      ],
-    },
-    verbal: {
-      heading: "Best Verbal Response (with modification for younger patients)",
-      ageBands: [">5 years", "2-5 years", "<2 years"],
-      rows: [
-        ["1 = none", "1 = none", "1 = none"],
-        // FLAG: the <2 years entry for score 2 reads "grunts" without "2 =" in the source.
-        ["2 = incomprehensible sounds", "2 = grunts", "grunts"],
-        ["3 = inappropriate words", "3 = cries or screams", "3 = inappropriate crying or unstimulated screaming"],
-        ["4 = appropriate words but confused", "4 = monosyllables", "4 = cries only"],
-        ["5 = fully orientated", "5 = words of any sort", "5 = appropriate non-verbal responses (coos, smiles, cries)"],
-      ],
-    },
+    heading: "APPENDIX 1 - GLASGOW COMA SCALE",
+    ageBands: ["> 5 years", "< 5 years"],
+    /** Rows with one description apply to both age bands. */
+    groups: [
+      {
+        heading: "Eye opening",
+        rows: [
+          ["E4", "Spontaneous"],
+          ["E3", "To voice"],
+          ["E2", "To pain"],
+          ["E1", "None"],
+        ],
+      },
+      {
+        heading: "Verbal",
+        rows: [
+          ["V5", "Orientated (in person or place or address)", "Alert, babbles, coos, words or sentences to usual ability (normal)"],
+          ["V4", "Confused", "Less than usual ability, irritable cry"],
+          ["V3", "Inappropriate words", "Cries to pain"],
+          ["V2", "Incomprehensible sounds", "Moans to pain"],
+          ["V1", "No response to pain"],
+        ],
+      },
+      {
+        heading: "Motor",
+        rows: [
+          ["M6", "Obeys commands", "Normal spontaneous movements"],
+          ["M5", "Localises to supraorbital pain (> 9 months of age) or withdraws to touch"],
+          ["M4", "Withdraws from nailbed pain"],
+          ["M3", "Flexion to supraorbital pain (Decorticate)"],
+          ["M2", "Extension to supraorbital pain (Decerebrate)"],
+          ["M1", "No response to supraorbital pain (Flaccid)"],
+        ],
+      },
+    ],
+    notes: [
+      "Pain should be made by pressing hard on the supra-orbital notch (beneath medial end of eyebrow) with your thumb, except for M4, which is tested by pressing hard on the flat nail surface with the barrel of a pencil.",
+      "Score the best response if unclear or asymmetrical. If in doubt repeat after 5 minutes and ask for help. Score as usual in the presence of sedative drugs.",
+      "Plot over time on an appropriate chart e.g. Child's Neurological Assessment Chart.",
+    ],
+    source:
+      "Based on the Paediatric Glasgow Coma Scale (Adelaide/APLS variant), utilising the open clinical framework authorised by the University of Glasgow: https://www.glasgowcomascale.org/permissions/",
   },
 
+  /** ICP C2 / A6: APLS 7th edition guide weights (single column); +3SD tables referenced, not reproduced. */
   weights: {
     heading: "APPENDIX 2 - ESTIMATED WEIGHT TABLE",
-    guide: "Guide weight (kg)",
-    columns: ["Age", "Male", "Female"],
+    columns: ["Age", "Guide weight (kg)"],
     rows: [
-      ["6 months", "8", "7"],
-      ["12 months", "9.5", "9"],
-      ["18 months", "11", "10"],
-      ["2 years", "12", "12"],
-      ["3 years", "14", "14"],
-      ["4 years", "16", "16"],
-      ["5 years", "18", "18"],
-      ["6 years", "21", "20"],
-      ["7 years", "23", "22"],
-      ["8 years", "25", "25"],
-      ["9 years", "28", "28"],
-      ["10 years", "31", "32"],
-      ["11 years", "35", "35"],
-      ["12 years", "43", "43"],
-      ["14 years", "50", "50"],
-      ["Adult", "70", "70"],
+      ["Birth", "3.5"],
+      ["1 month", "4"],
+      ["3 months", "5"],
+      ["6 months", "8"],
+      ["12 months", "10"],
+      ["2 years", "12"],
+      ["3 years", "14"],
+      ["4 years", "16"],
+      ["5 years", "18"],
+      ["6 years", "20"],
+      ["7 years", "23"],
+      ["8 years", "24"],
+      ["9 years", "28"],
+      ["10 years", "30"],
+      ["11 years", "35"],
+      ["12 years", "40"],
+      ["14 years", "50"],
+      ["Adult", "70"],
     ],
-    source: "Adapted from Advanced Paediatric Life Support, version 6, 2016",
+    source: "Adapted from Advanced Paediatric Life Support, 7th edition",
+    plus3SD:
+      "The +3SD above the mean weight for age tables, used to limit the weight for calculations (flow chart 4), are in the full BSPED DKA guideline: {bspedGuidelines}",
   },
 
   ivFluids: {
@@ -90,12 +116,19 @@ export default {
       heading: "Sodium and Corrected Sodium (Na_{corr})",
       body: [
         "Hyponatraemia occurs in DKA as with hyperglycaemia the extracellular osmolality rises resulting in water movement from the intracellular space into extracellular space causing dilution of extracellular sodium and a low serum sodium. However, when glucose begins to fall through hydration and insulin, and the plasma glucose concentration is reduced, water leaves the extracellular space entering intracellular space raising the extracellular sodium concentration again and the serum sodium typically rises. Corrected sodium levels give an indication of the amount of free water in the circulation.",
-        "Corrected sodium levels should typically rise as blood glucose levels fall during treatment. It has been suggested that corrected sodium levels give an indication of the risk of cerebral oedema with a falling corrected sodium indicating an excess of free water and an increased risk of cerebral oedema. If corrected sodium levels fall during treatment, discuss with the consultant on call.",
+        // ICP C4: guideline 9.4 – an interpretation tool, not a predictor of cerebral oedema or a trigger
+        "Corrected sodium levels should typically rise as blood glucose levels fall during treatment. Corrected sodium is useful for interpreting fluid and sodium physiology, including hypernatraemia, and should be monitored as part of the overall assessment of response to treatment. It is not a robust indicator of cerebral oedema risk or a trigger for urgent intervention.",
         "The formula for corrected sodium is:",
       ],
-      after: [
-        "You can also use the corrected sodium / effective osmolality calculator available at {sodiumOsmoHost}.",
-        "For worked examples, refer to the full guideline ({bspedGuidelinesHost}).",
+      // ICP C4: link to worked examples removed; calculator link kept (the tool's name)
+      after: ["You can also use the corrected sodium / effective osmolality calculator available at {sodiumOsmoHost}."],
+    },
+    // ICP C5: guideline 11.5
+    hypernatraemia: {
+      heading: "Hypernatraemia",
+      body: [
+        "High sodium levels during treatment of DKA are usually due to haemoconcentration from initial dehydration, or occasionally to high sodium loads from intravenous fluids. There is usually no need for specific treatment.",
+        "If the corrected sodium is >165mmol/L and rising, after ensuring adequate rehydration and no ongoing losses, discuss with your local critical care team.",
       ],
     },
     chloride: {
@@ -120,17 +153,42 @@ export default {
           "Do not give intravenous sodium bicarbonate to children and young people with DKA. Only consider bicarbonate if there is life threatening hyperkalaemia or in severe acidosis with impaired myocardial contractility. It is anticipated that this would only ever be done following discussion with an intensivist.",
         ],
       },
+      // ICP C6: guideline 8.2
+      {
+        heading: "Phosphate",
+        body: [
+          "Phosphate is lost during DKA due to the osmotic diuresis and serum phosphate is often low in the recovery phase of severe DKA. Phosphate will typically normalise spontaneously without treatment.",
+          "Severe hypophosphataemia (<0.3mmol/L) can cause metabolic encephalopathy, seizures, reduced myocardial contractility, arrhythmias, haemolytic anaemia, myopathy, rhabdomyolysis, respiratory compromise, dysphagia and ileus.",
+          "Symptomatic or severe hypophosphataemia (<0.3mmol/L) should be corrected enterally if possible, or intravenously if unable to tolerate enterally, or if advised by a critical care specialist.",
+          "Oral phosphate replacement: effervescent tablets containing sodium acid phosphate anhydrous. A 1.936g tablet contains phosphate 16.1mmol, sodium 20.4mmol and potassium 3.1mmol. Dissolving this in 16mL of water gives a phosphate concentration of 1mmol/mL.",
+        ],
+        table: {
+          columns: ["Age", "Initial dose (then adjust according to serum levels)"],
+          rows: [
+            ["Under 1 month", "1 mmol/kg/day in 1-2 divided doses"],
+            ["1 month to <5 years", "2-3 mmol/kg/day in 2-4 divided doses (maximum 48 mmol/day)"],
+            ["5 years and over", "2-3 mmol/kg/day in 2-4 divided doses (maximum 97 mmol/day)"],
+          ],
+        },
+        after: [
+          "Intravenous phosphate correction: discuss with local PICU / retrieval services.",
+          "Cautions: phosphate correction (particularly intravenous) can cause hypocalcaemia or hypomagnesaemia – monitor serum calcium, phosphate, urea & electrolytes, and magnesium. Most phosphate preparations contain potassium, which should be considered in hyperkalaemia. Ongoing monitoring of phosphate levels is required, more frequently if the patient has an acute kidney injury.",
+        ],
+      },
+      // ICP C7: guideline 8.3
       {
         heading: "Risk of venous thrombosis",
         body: [
-          "Be aware that there is a significant risk of femoral vein thrombosis in young and very sick children with DKA who have femoral lines inserted. Lines should be in situ as short a time as possible. Thromboembolic prophylaxis should be considered in young people >16 years (in line with NICE guidance), in young women taking the combined oral contraceptive pill and sick patients with femoral lines, following discussion with an intensivist.",
+          "Children with DKA are at increased risk of thrombosis, particularly catheter-associated femoral vein thrombosis. Risk factors include very young age, severe DKA, hyperosmolarity, femoral central venous catheter placement and prolonged immobilisation.",
+          "Prevention: ensure early fluid resuscitation and careful clinical monitoring. Avoid femoral venous access unless it is essential; if a femoral line is required, remove it as soon as it is no longer clinically necessary. If central venous access is required, consider an alternative site, such as the internal jugular vein. Encourage mobilisation as soon as it is safe to do so.",
+          "Routine pharmacological thromboprophylaxis is not recommended for children under 16 years of age. Patients aged 16 years and over should be assessed in line with NICE NG89.",
         ],
       },
       {
         heading: "Oral fluids",
         body: [
-          // FLAG: "no nausea of vomiting" — probably "nausea or vomiting". Transcribed as printed.
-          "Do not give oral fluids to a child or young person who is receiving intravenous fluids for DKA until ketosis is resolving and there is no nausea of vomiting.",
+          // typo corrected: "nausea of vomiting" -> "nausea or vomiting"
+          "Do not give oral fluids to a child or young person who is receiving intravenous fluids for DKA until ketosis is resolving and there is no nausea or vomiting.",
           "A nasogastric tube may be necessary in the case of gastric paresis.",
           "If oral fluids are given before the 48 hour rehydration period is completed, the IV infusion needs to be reduced to take account of the oral intake.",
         ],
@@ -139,7 +197,8 @@ export default {
         heading: "Fluid losses",
         body: [
           "Do not give additional intravenous fluid to replace urinary losses. Urinary catheterisation should be avoided but may be useful in the child with impaired consciousness.",
-          "If a massive diuresis continues for several hours fluid input may need to be increased; this should be isotonic to the urine. If large volumes of gastric aspirate continue, these will need to be replaced with 0.45% saline with Potassium Chloride.",
+          // ICP C8: KCl concentration added
+          "If a massive diuresis continues for several hours fluid input may need to be increased; this should be isotonic to the urine. If large volumes of gastric aspirate continue, these will need to be replaced with 0.45% saline with Potassium Chloride 40mmol/L.",
         ],
       },
       {
@@ -147,8 +206,9 @@ export default {
         body: [
           "Other associations with DKA require specific management:",
           "Continuing abdominal pain is common and may be due to liver swelling, gastritis, bladder retention, ileus. However, beware of appendicitis and ask for a surgical opinion once DKA is stable. A raised amylase is common in DKA.",
-          "Other problems are pneumothorax ± pneumo-mediastinum, interstitial pulmonary oedema, unusual infections (e.g. TB, fungal infections), hyperosmolar hyperglycaemic non–ketotic coma, ketosis in type 2 diabetes.",
-          "Discuss these with the consultant on-call. ",
+          // ICP C9: "hyperosmolar hyperglycaemic state (HHS)" (guideline 11.7.3); consultant paediatrician on duty
+          "Other problems are pneumothorax ± pneumo-mediastinum, interstitial pulmonary oedema, unusual infections (e.g. TB, fungal infections) and hyperosmolar hyperglycaemic state (HHS).",
+          "Discuss these with the consultant paediatrician on duty.",
         ],
       },
     ],

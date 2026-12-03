@@ -1,20 +1,32 @@
 /**
- * Builds the view model for the HTML care pathway.
+ * Builds the view model for the HTML care pathway (ICP v2.0, 2026 guideline).
  *
- * Input is exactly the object GenerateProtocol.vue's prepareWorkerData()
- * produces for the legacy pdfmake renderer, so both renderers are fed
- * identically. Every formatting rule here mirrors docDef.js (rounding, date
- * format, cap messages, serial review offsets) so the pre-filled values on the
- * new pages are the same as on the old ones. If you change a rule here,
- * change it in docDef.js too while both renderers exist.
+ * Two kinds of document share the same pages:
+ *   buildPathwayModel(req)        pre-filled for one patient. `req` is the
+ *                                 object GenerateProtocol.vue's
+ *                                 prepareWorkerData() produces.
+ *   buildBlankPathwayModel(config) the blank ICP for manual completion
+ *                                 (published on the BSPED website). No patient
+ *                                 data and no calculated values.
+ *
+ * Calculated values come from the API's 2026 calculation set
+ * (`calculations.guidelineVersion === "2026"`, see docs/2026-guideline-
+ * implementation.md for the response contract). The legacy pdfmake renderer
+ * (docDef.js) stays on ICP v1.7 and the 2021 calculation set.
  *
  * This runs entirely in the browser. Patient demographics are never sent to
  * the server; the calculated values arrive from the API without them.
  */
 import { buildAuditQrUrl } from "@/assets/auditQrUrl.js";
+import calculated from "../content/calculated.js";
+import hypokalaemia from "../content/fc10-hypokalaemia.js";
+import { fill } from "../lib/fill.js";
 
 const DEFAULT_CLIENT_URL = "https://dka-calculator.co.uk";
 const DEFAULT_ISPAD_URL = "https://www.ispad.org";
+
+/** The calculation set this renderer is written for. */
+export const GUIDELINE_VERSION = "2026";
 
 /** Fixed DKA serial review times, in hours after protocol start (BSPED). */
 export const SERIAL_REVIEW_HOURS = [0, 2, 6, 10, 14, 18, 22, 26, 30, 34, 38, 42];
@@ -46,15 +58,21 @@ const fixed = (n, dp = 0) => {
 const stripScheme = (url) => url.replace("https://", "");
 const monthYear = (iso) =>
   new Date(`${iso}T12:00:00`).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+const noCap = { capped: false, message: "" };
 
 /**
- * @param {Object} req - see GenerateProtocol.vue prepareWorkerData()
- * @param {Date} [now] - generation time (injectable for tests)
+ * Safety net: an undecided clinical item ({ pending } in a content file) must
+ * never be printed for clinical use. Allowed in development builds only.
  */
-export function buildPathwayModel(req, now = new Date()) {
-  const { calculations: calc, config } = req;
-  if (!calc || !config) throw new Error("Calculations and config are required to build the care pathway.");
+function assertNoPendingContent() {
+  if (!import.meta.env.PROD) return;
+  if (JSON.stringify(hypokalaemia).includes('"pending"')) {
+    throw new Error("The care pathway contains an undecided clinical item (flow chart 10) and cannot be printed.");
+  }
+}
 
+/** Links, document labels and {placeholder} values common to both kinds of document. */
+function documentParts(config) {
   const clientUrl = config.client?.url || DEFAULT_CLIENT_URL;
   const links = {
     client: clientUrl,
@@ -63,29 +81,10 @@ export function buildPathwayModel(req, now = new Date()) {
     ispad: config.organisations.ispad || DEFAULT_ISPAD_URL,
     sodiumOsmo: config.client?.sodiumOsmoUrl || `${clientUrl}/sodium-osmo`,
   };
-
-  const severity = calc.severity.val;
-  if (!["severe", "moderate", "mild"].includes(severity)) {
-    throw new Error("Unable to select DKA severity");
-  }
-
-  const start = new Date(req.protocolStartDatetime);
-  const weightMax = config.weightLimits.max;
-
-  const cap = (isCapped, message) => ({ capped: !!isCapped, message: isCapped ? `*${message}` : "" });
-
+  const icpMonthYear = config.icp.lastUpdated ? monthYear(config.icp.lastUpdated) : "";
   return {
-    watermark:
-      config.client?.underDevelopment || config.api?.underDevelopment
-        ? "DKA Calculator Development Version - Not for clinical use"
-        : "",
-
-    versionLabel: `${links.clientHost} (v${config.client.version}/${config.api.version}/${config.icp.version})`,
-    icp: {
-      version: config.icp.version,
-      monthYear: config.icp.lastUpdated ? monthYear(config.icp.lastUpdated) : "",
-    },
     links,
+    icp: { version: config.icp.version, monthYear: icpMonthYear, isDraft: !!config.icp.isDraft },
     /** Values substituted into {placeholders} in content files (lib/fill.js). */
     vars: {
       clientHost: links.clientHost,
@@ -94,26 +93,78 @@ export function buildPathwayModel(req, now = new Date()) {
       sodiumOsmoHost: stripScheme(links.sodiumOsmo),
       ispad: links.ispad,
       icpVersion: config.icp.version,
-      icpMonthYear: config.icp.lastUpdated ? monthYear(config.icp.lastUpdated) : "",
+      icpMonthYear,
     },
+  };
+}
+
+/**
+ * Pre-filled care pathway for one patient.
+ * @param {Object} req - see GenerateProtocol.vue prepareWorkerData()
+ * @param {Date} [now] - generation time (injectable for tests)
+ */
+export function buildPathwayModel(req, now = new Date()) {
+  const { calculations: calc, config } = req;
+  if (!calc || !config) throw new Error("Calculations and config are required to build the care pathway.");
+  if (calc.guidelineVersion !== GUIDELINE_VERSION) {
+    throw new Error(
+      `The care pathway needs the ${GUIDELINE_VERSION} guideline calculations; the API returned ` +
+        `${calc.guidelineVersion ? `the ${calc.guidelineVersion} set` : "the 2021 set"}.`,
+    );
+  }
+
+  assertNoPendingContent();
+  const severity = calc.severity.val;
+  if (!["severe", "moderate", "mild"].includes(severity)) {
+    throw new Error("Unable to select DKA severity");
+  }
+
+  const { links, icp, vars } = documentParts(config);
+  const start = new Date(req.protocolStartDatetime);
+  const weightUsed = fixed(calc.weight.used, 2);
+  const weightActual = fixed(calc.weight.actual, 2);
+  const insulinPerKg = String(calc.insulinRate.unitsPerKgPerHour);
+
+  const cap = (isCapped, template, extra = {}) =>
+    isCapped ? { capped: true, message: fill(template, { weightUsed, weightActual, ...extra }) } : noCap;
+
+  const ic = calculated.inputsCheck;
+  const check = (t, v) => fill(t, v);
+
+  return {
+    blank: false,
+    watermark:
+      config.client?.underDevelopment || config.api?.underDevelopment
+        ? "DKA Calculator Development Version - Not for clinical use"
+        : "",
+
+    versionLabel: `${links.clientHost} (v${config.client.version}/${config.api.version}/${config.icp.version})`,
+    icp,
+    links,
+    vars,
 
     patient: {
       name: req.patientName,
       dob: formatDob(req.patientDOB),
       idLine: req.patientNHS ? `NHS number: ${req.patientNHS}` : `Hospital number: ${req.patientHospNum}`,
     },
-    audit: { id: req.auditID, qrUrl: buildAuditQrUrl(req, clientUrl) },
+    audit: { id: req.auditID, qrUrl: buildAuditQrUrl(req, links.client) },
     protocolStart: { time: ukTime(start), date: ukDate(start) },
     generated: `${ukTime(now)} ${ukDate(now)}`,
 
-    /** Lines of the "values used" check box on the title page (verbatim from docDef.js). */
+    /** Lines of the "values used" check box on the title page. */
     inputsCheck: {
-      weight: `Weight: ${req.weight}kg (Weight safety limit override? ${req.override})`,
-      pHBicarb: `pH: ${req.pH} ${req.bicarbonate ? `Bicarbonate: ${req.bicarbonate} mmol/L` : ""}`,
-      shock: `Patient clinically shocked? ${req.shockPresent}`,
-      insulin: `Starting insulin infusion rate: ${req.insulinRate} Units/kg/hour`,
-      diabetes: `Pre-existing diabetes? ${req.preExistingDiabetes}`,
-      sex: `Sex: ${req.patientSex}`,
+      weight: calc.weight.isCapped
+        ? check(ic.weightCapped, { weight: req.weight, weightUsed })
+        : check(ic.weight, { weight: req.weight, override: req.override }),
+      pHBicarb: [
+        check(ic.pHBicarb, { pH: req.pH }),
+        req.bicarbonate ? check(ic.bicarb, { bicarbonate: req.bicarbonate }) : "",
+      ].join(" "),
+      shock: check(ic.shock, { shock: req.shockPresent }),
+      insulin: check(ic.insulin, { insulinPerKg }),
+      diabetes: check(ic.diabetes, { diabetes: req.preExistingDiabetes }),
+      sex: check(ic.sex, { sex: req.patientSex }),
     },
 
     /** Values recorded at diagnosis, printed as entered (flow chart 1). */
@@ -124,48 +175,41 @@ export function buildPathwayModel(req, now = new Date()) {
       shocked: isTrue(req.shockPresent),
       severity,
       preExistingDiabetes: isTrue(req.preExistingDiabetes),
-      // Tick "Pump stopped? N/A" for patients with diabetes who do not use a pump.
       pumpStoppedNA: !(req.preExistingDiabetes === "false" || req.insulinDeliveryMethod === "pump"),
     },
 
-    /** Pre-filled calculated values, rounded exactly as docDef.js. */
+    /** Pre-filled calculated values (volumes to whole mL, rates to 1 dp, insulin to 2 dp). */
     values: {
+      /** As entered (flow chart 2 records the measured weight). */
       weight: req.weight,
-      bolus: fixed(calc.bolusVolume.val),
+      /** Actual weight limited to +3SD for age: used in every calculation. */
+      weightUsed,
+      shockBolus: fixed(calc.shockBolusVolume.val),
+      initialFluids: fixed(calc.initialFluidsVolume.val),
       deficitPercent: String(calc.deficit.percentage.val),
       deficitVolume: fixed(calc.deficit.volume.val),
-      bolusToSubtract: fixed(calc.deficit.volumeLessBolus.bolusToSubtract),
-      deficitLessBolus: fixed(calc.deficit.volumeLessBolus.val),
+      initialFluidsToSubtract: fixed(calc.deficit.volumeLessInitialFluids.initialFluidsToSubtract),
+      deficitLessInitialFluids: fixed(calc.deficit.volumeLessInitialFluids.val),
       deficitRate: fixed(calc.deficit.rate.val, 1),
       maintenanceVolume: fixed(calc.maintenance.volume.val),
       maintenanceRate: fixed(calc.maintenance.rate.val, 1),
       startingFluidRate: fixed(calc.startingFluidRate.val, 1),
-      insulinPerKg: String(parseFloat(req.insulinRate)),
+      insulinPerKg,
       insulinRate: fixed(calc.insulinRate.val, 2),
       glucoseBolus: fixed(calc.glucoseBolusVolume.val),
       hhsBolus: fixed(calc.hhsBolusVolume.val),
+      hypertonicSaline: fixed(calc.hypertonicSalineVolume.val),
+      mannitolMin: fixed(calc.mannitolDose.min, 1),
+      mannitolMax: fixed(calc.mannitolDose.max, 1),
     },
 
-    /** Weight-cap alerts: red asterisk + message (wording verbatim from docDef.js). */
+    /** Limits applied to calculated values: red asterisk + message. */
     caps: {
-      bolus: cap(calc.bolusVolume.isCapped, `Bolus capped to ${calc.bolusVolume.mlsPerKg}mL/kg for ${weightMax}kg.`),
-      deficit: cap(
-        calc.deficit.volume.isCapped,
-        `Deficit capped to volume for ${weightMax}kg with ${calc.deficit.percentage.val}% dehydration.`,
-      ),
-      maintenance: cap(calc.maintenance.volume.isCapped, `Maintenance capped to volume for ${weightMax}kg.`),
-      insulin: cap(
-        calc.insulinRate.isCapped,
-        `Insulin rate capped to ${req.insulinRate} Units/kg/hour for ${weightMax}kg.`,
-      ),
-      glucoseBolus: cap(
-        calc.glucoseBolusVolume.isCapped,
-        `Glucose bolus capped to ${calc.glucoseBolusVolume.mlsPerKg}mL/kg for ${weightMax}kg.`,
-      ),
-      hhsBolus: cap(
-        calc.hhsBolusVolume.isCapped,
-        `HHS bolus capped to ${calc.hhsBolusVolume.mlsPerKg}mL/kg for ${weightMax}kg.`,
-      ),
+      weight: cap(calc.weight.isCapped, calculated.weightCapped),
+      shockBolus: cap(calc.shockBolusVolume.isCapped, calculated.shockBolusCapped, { cap: calc.shockBolusVolume.cap }),
+      initialFluids: cap(calc.initialFluidsVolume.isCapped, calculated.initialFluidsCapped, {
+        cap: calc.initialFluidsVolume.cap,
+      }),
     },
 
     /** Serial data sheet timestamps (local time; setHours handles BST changes as docDef.js). */
@@ -174,5 +218,43 @@ export function buildPathwayModel(req, now = new Date()) {
       d.setHours(d.getHours() + h);
       return { hours: h, time: ukTime(d), date: ukDate(d) };
     }),
+  };
+}
+
+/**
+ * Blank care pathway for manual completion: same pages, with empty entry
+ * boxes (showing hints and worked examples), no branch highlights, and a
+ * generic audit QR code.
+ * @param {Object} config - application config (fetchConfig.js)
+ */
+export function buildBlankPathwayModel(config) {
+  assertNoPendingContent();
+  const { links, icp, vars } = documentParts(config);
+  const values = Object.fromEntries(
+    [
+      "weight", "weightUsed", "shockBolus", "initialFluids", "deficitPercent", "deficitVolume",
+      "initialFluidsToSubtract", "deficitLessInitialFluids", "deficitRate", "maintenanceVolume",
+      "maintenanceRate", "startingFluidRate", "insulinPerKg", "insulinRate", "glucoseBolus", "hhsBolus",
+      "hypertonicSaline", "mannitolMin", "mannitolMax",
+    ].map((k) => [k, null]),
+  );
+  return {
+    blank: true,
+    watermark: config.client?.underDevelopment ? "DKA Calculator Development Version - Not for clinical use" : "",
+    versionLabel: "",
+    icp,
+    links,
+    vars,
+    patient: { name: "", dob: "", idLine: "Hospital / NHS number:" },
+    /** Generic link: /audit opens "Provide audit data for a DKA episode". */
+    audit: { id: "", qrUrl: `${links.client}/audit` },
+    protocolStart: { time: "", date: "" },
+    generated: "",
+    inputsCheck: null,
+    initial: { glucose: null, pH: null, ketones: null, bicarbonate: null },
+    branch: { shocked: null, severity: null, preExistingDiabetes: null, pumpStoppedNA: false },
+    values,
+    caps: { weight: noCap, shockBolus: noCap, initialFluids: noCap },
+    serial: SERIAL_REVIEW_HOURS.map((h) => ({ hours: h, time: "", date: "" })),
   };
 }
