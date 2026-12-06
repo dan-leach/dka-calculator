@@ -55,6 +55,17 @@ useFormGuard(
         </button>
       </div>
     </div>
+
+    <div class="nav-btn-row">
+      <!--back (no Continue: choosing a purpose moves on to the next form)-->
+      <button
+        type="button"
+        @click="router.push('/form-disclaimer')"
+        class="btn btn-lg btn-secondary nav-back"
+      >
+        Back
+      </button>
+    </div>
   </div>
 </template>
 

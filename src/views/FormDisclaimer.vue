@@ -13,6 +13,14 @@ const continueClick = () => {
 };
 
 /**
+ * Back: to the retrospective audit page if creating a retrospective episode
+ * (that is where this form was opened from), otherwise to the start page.
+ */
+const backClick = () => {
+  router.push(data.value.retrospectiveEpisode ? "/form-retrospective-start" : "/");
+};
+
+/**
  * Lifecycle hook that runs when the component is mounted.
  * Ensures the page is scrolled to the top.
  */
@@ -94,14 +102,22 @@ onMounted(() => {
       </p>
     </div>
 
-    <!--next-->
-    <div class="text-center">
+    <div class="nav-btn-row">
+      <!--next — first in DOM so it sits on top when stacked-->
       <button
         type="button"
         @click="continueClick"
         class="btn btn-lg btn-primary"
       >
         Agree and continue
+      </button>
+      <!--back — pulled left on desktop via .nav-back-->
+      <button
+        type="button"
+        @click="backClick"
+        class="btn btn-lg btn-secondary nav-back"
+      >
+        Back
       </button>
     </div>
   </form>

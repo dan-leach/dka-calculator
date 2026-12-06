@@ -4,8 +4,18 @@ import { data } from "../assets/data.js";
 import router from "../router";
 import { useFormGuard } from "../composables/useFormGuard.js";
 
-import { inject } from "vue";
+import { inject, computed } from "vue";
 const config = inject("config");
+
+/**
+ * Email link for reporting a missing or incorrectly named treating centre.
+ * Includes the selected region only (no patient details).
+ */
+const centreReportHref = computed(() => {
+  const subject = "DKA Calculator: missing or incorrect treating centre";
+  const body = `Region: ${data.value.inputs.region.val || ""}\n\nCentre that is missing or incorrect, and the correct name:\n`;
+  return `mailto:${config.value.author.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+});
 
 // Reactive variable to control error display.
 let showErrors = ref(false);
@@ -127,6 +137,10 @@ useFormGuard(
         </div>
         <div class="collapse form-text mx-1" id="centreInfo">
           {{ data.inputs.centre.info }}
+        </div>
+        <div class="form-text mx-1">
+          Centre missing or listed incorrectly?
+          <a :href="centreReportHref">Let us know</a>.
         </div>
       </div>
     </transition>
