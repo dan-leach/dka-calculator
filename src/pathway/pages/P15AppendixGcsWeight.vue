@@ -14,7 +14,7 @@ const w = computed(() => c.value.weights);
 </script>
 
 <template>
-  <PathwayPage :section="c.section" overlay-key="appendixBG">
+  <PathwayPage :section="c.section">
     <AppendixBody>
       <!-- ICP C1: paediatric GCS (Adelaide/APLS variant) -->
       <h3>{{ g.heading }}</h3>

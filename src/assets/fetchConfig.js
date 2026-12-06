@@ -26,29 +26,17 @@ const clientUnderDevelopment =
   windowLocation.includes("localhost") || windowLocation.includes("dev.");
 
 // Set client version here.
-const clientVersion = "2.9";
-const clientLastUpdated = "2026-01-20";
+const clientVersion = "3.0";
+const clientLastUpdated = "2026-12-06";
 
 /**
- * Which renderer builds the care pathway:
- *   "html"    – ICP v2.0 (2026 guideline): HTML/CSS pages printed from the
- *               browser (src/pathway/); needs the API's 2026 calculation set
- *   "pdfmake" – ICP v1.7 (2021 guideline): legacy pdfmake PDF built on the
- *               Lucidchart background images; uses the 2021 calculation set
- * The HTML renderer is enabled in development only until ICP v2.0 has been
- * clinically signed off and the API's 2026 calculations are live. Then set
- * this to "html" for production as well (see docs/2026-guideline-implementation.md).
+ * Care pathway (ICP) version, printed on the pathway built in the browser
+ * (src/pathway/). v2.0 implements the 2026 guideline; set isDraft to false
+ * at clinical sign-off (see docs/2026-guideline-implementation.md).
  */
-const pathwayRenderer = clientUnderDevelopment ? "html" : "pdfmake";
-
-// Set ICP version here (one entry per renderer).
-const ICP_VERSIONS = {
-  html: { version: "2.0", lastUpdated: "2026-12-03", isDraft: true },
-  pdfmake: { version: "1.7", lastUpdated: "2025-12-21", isDraft: false },
-};
-const icpVersion = ICP_VERSIONS[pathwayRenderer].version;
-const icpLastUpdated = ICP_VERSIONS[pathwayRenderer].lastUpdated;
-const icpIsDraft = ICP_VERSIONS[pathwayRenderer].isDraft;
+const icpVersion = "2.0";
+const icpLastUpdated = "2026-12-03";
+const icpIsDraft = true;
 
 /**
  * Base URL of the API, used for /config and every POST route (see api.js).
@@ -161,4 +149,4 @@ async function fetchConfig() {
   }
 }
 
-export { config, fetchConfig, pathwayRenderer };
+export { config, fetchConfig };

@@ -28,7 +28,7 @@ const initialRows = [
 </script>
 
 <template>
-  <PathwayPage section="main" :title="c.title" overlay-key="flowChart1">
+  <PathwayPage section="main" :title="c.title">
     <template #wires>
       <Wire :points="[[104, 34.5], [104, 40.8]]" />
       <Wire :points="[[91.5, 50.5], [50.3, 50.5]]" />

@@ -25,7 +25,7 @@ const extraRows = [
 </script>
 
 <template>
-  <PathwayPage :section="c.section" :title="c.title" :title-width="100" overlay-key="flowChart13">
+  <PathwayPage :section="c.section" :title="c.title" :title-width="100">
     <template #wires>
       <Wire :points="[[105, 41], [105, 47.3]]" />
       <Wire :points="[[105, 62.5], [105, 69.8]]" />

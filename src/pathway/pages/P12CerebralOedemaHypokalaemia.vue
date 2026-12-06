@@ -21,10 +21,11 @@ const { model } = usePathway();
 const v = model.values;
 const hs = c9.hypertonicSaline;
 const mn = c9.mannitol;
+const rr = c9.restrictedRate;
 </script>
 
 <template>
-  <PathwayPage :section="c9.section" :title="c9.title" overlay-key="flowChart910">
+  <PathwayPage :section="c9.section" :title="c9.title">
     <template #wires>
       <Wire :points="[[105, 47], [105, 50.3]]" />
       <Wire :points="[[105, 60.5], [105, 64.3]]" />
@@ -32,11 +33,11 @@ const mn = c9.mannitol;
       <Wire :points="[[130, 71.5], [177.25, 71.5], [177.25, 79.8]]" />
       <Wire :points="[[31.5, 119], [31.5, 122.5], [177.25, 122.5], [177.25, 119]]" :arrow="false" />
       <Wire :points="[[105, 122.5], [105, 126.8]]" />
-      <Wire :points="[[105, 165], [105, 170.8]]" />
+      <Wire :points="[[105, 181.5], [105, 184.8]]" />
 
-      <Wire :points="[[105, 231], [105, 238.3]]" />
-      <Wire :points="[[117.5, 246], [126.8, 246]]" />
-      <Wire :points="[[163.5, 266], [163.5, 271.8]]" />
+      <Wire :points="[[105, 237], [105, 244.3]]" />
+      <Wire :points="[[117.5, 252], [126.8, 252]]" />
+      <Wire :points="[[163.5, 272], [163.5, 277.8]]" />
     </template>
 
     <!-- Flow chart 9 – cerebral oedema -->
@@ -77,17 +78,22 @@ const mn = c9.mannitol;
     <Callout :at="[62, 83.5, 83.5, 22.5]" size="xs" :tail="{ to: [150.5, 95], base: [[145.5, 91], [145.5, 97]] }" :text="c9.mannitolInfo" />
 
     <Callout :at="[7, 129.5, 46, 25]" size="xs" :tail="{ to: [57.5, 133.5], base: [[53, 134.5], [53, 141]] }" :text="c9.otherEventsInfo" />
-    <ProcessBox :at="[57.5, 127, 95, 38]" align="left" valign="top" pad="0.8mm 1.5mm" :text="c9.actions" />
-    <EndNode :at="[88.5, 171, 33, 13]" :text="c9.end" />
-    <SignOff :at="[139.5, 168, 56, 22.5]" />
+    <ProcessBox :at="[57.5, 127, 95, 54.5]" align="left" valign="top" pad="0.8mm 1.5mm" :text="c9.actions" />
+    <!-- Pre-filled restricted fluid rate (50% maintenance + deficit over 72 hours) -->
+    <TextBlock :at="[59.5, 166.4]" bold :text="rr.label" />
+    <Field :at="[91, 165, 20, 7.5]" :value="v.cerebralOedemaRate" size="data" />
+    <TextBlock :at="[112, 166.4]" :text="rr.unit" />
+    <TextBlock v-if="!model.blank" :at="[59.5, 173.3, 91]" size="xs" italic :text="rr.note" />
+    <EndNode :at="[88.5, 185, 33, 13]" :text="c9.end" />
+    <SignOff :at="[139.5, 181, 56, 22]" />
 
     <!-- Flow chart 10 – hypokalaemia -->
-    <TextBlock :at="[45, 198.2, 120]" align="center" size="m" bold :text="c10.title" />
-    <StartNode :at="[91, 212.5, 28, 18.5]" :text="c10.start" />
-    <Callout :at="[9.5, 219.5, 74.5, 52]" :tail="{ to: [92.5, 244], base: [[84, 238.5], [84, 245]] }" :text="c10.info" />
-    <ProcessBox :at="[92.5, 238.5, 25, 15]" :text="c10.trigger" />
-    <ProcessBox :at="[127, 226, 73, 40]" align="left" pad="0.8mm 1.5mm" :text="c10.actions" />
-    <EndNode :at="[146.5, 272, 33.5, 12.5]" :text="c10.end" />
+    <TextBlock :at="[45, 204.2, 120]" align="center" size="m" bold :text="c10.title" />
+    <StartNode :at="[91, 218.5, 28, 18.5]" :text="c10.start" />
+    <Callout :at="[9.5, 225.5, 74.5, 52]" :tail="{ to: [92.5, 250], base: [[84, 244.5], [84, 251]] }" :text="c10.info" />
+    <ProcessBox :at="[92.5, 244.5, 25, 15]" :text="c10.trigger" />
+    <ProcessBox :at="[127, 232, 73, 40]" align="left" pad="0.8mm 1.5mm" :text="c10.actions" />
+    <EndNode :at="[146.5, 278, 33.5, 12.5]" :text="c10.end" />
   </PathwayPage>
 </template>
 

@@ -20,7 +20,7 @@ const noTags = [41.2, 86.5, 125.5, 173];
 </script>
 
 <template>
-  <PathwayPage section="main" :title="c.title" overlay-key="flowChart6">
+  <PathwayPage section="main" :title="c.title">
     <template #wires>
       <Wire :points="[[87, 31.5], [87, 33.3], [123, 33.3], [123, 31.5]]" :arrow="false" />
       <Wire :points="[[105, 33.3], [105, 39.3]]" />

@@ -27,7 +27,7 @@ const tag = model.branch.preExistingDiabetes ? YES : NO;
 </script>
 
 <template>
-  <PathwayPage section="main" :title="c.title" overlay-key="flowChart5">
+  <PathwayPage section="main" :title="c.title">
     <template #wires>
       <Wire :points="[[105, 37.5], [105, 40.8]]" />
       <Wire :points="[[105, 57], [105, 63.3]]" />

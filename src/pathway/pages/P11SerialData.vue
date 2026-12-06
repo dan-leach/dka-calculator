@@ -24,7 +24,7 @@ const label = (h) => (h === 0 ? "0" : `+${h}`);
 </script>
 
 <template>
-  <PathwayPage section="main" landscape :title="c.title" :title-top="9.8" :title-width="120" overlay-key="table1">
+  <PathwayPage section="main" landscape :title="c.title" :title-top="9.8" :title-width="120">
     <template #wires>
       <Wire :points="[[241, 199.5], [262, 199.5], [262, 193], [267.8, 193]]" />
     </template>

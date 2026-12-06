@@ -4,8 +4,7 @@
  * glucose threshold changed (ICP B62 / A4; no other changes, A5). Do not edit
  * without clinical sign-off.
  *
- * HHS bolus is 20 mL/kg (API config mlsPerKg.hhs is 20; the "10 mL/kg" in a
- * docDef.js comment is wrong).
+ * HHS bolus is 20 mL/kg (API config mlsPerKg.hhsBolus).
  */
 export default {
   section: "complications",

@@ -1,7 +1,7 @@
 <script setup>
 /**
  * Patient-identifying running header printed at the top of pages 2 onwards.
- * Mirrors the pdfmake header in docDef.js (same fields, order and wording).
+ * Same fields, order and wording as the ICP v1.7 (pdfmake) header.
  * Demographics come from the browser only and are never sent to the server.
  */
 import { usePathway } from "../lib/context.js";

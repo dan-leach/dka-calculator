@@ -20,7 +20,7 @@ const sectionTop = { main: 157.5, complications: 215.5, appendix: 257 };
 </script>
 
 <template>
-  <PathwayPage section="none" overlay-key="introductoryNotes">
+  <PathwayPage section="none">
     <template #wires>
       <Wire :points="[[20, 98.8], [10, 98.8]]" />
       <Wire :points="[[37.5, 98.8], [47.5, 98.8]]" />

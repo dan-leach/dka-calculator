@@ -10,7 +10,8 @@
  * Calculated values were worked by hand from the inputs (2026 rules: weight
  * limited to +3SD for age, guideline 13.6; shock bolus 10 mL/kg max 500 mL;
  * initial fluids 10 mL/kg max 1000 mL; insulin 0.05 Units/kg/hour; glucose
- * bolus 3 mL/kg; hypertonic saline 3 mL/kg; mannitol 0.5–1 g/kg). They are
+ * bolus 3 mL/kg; hypertonic saline 3 mL/kg; mannitol 0.5–1 g/kg; after
+ * cerebral oedema 50% maintenance + deficit over 72 hours). They are
  * NOT a reference for the server-side calculations, which are tested in
  * dka-calculator-api.
  */
@@ -44,7 +45,6 @@ const base = {
   protocolStartDatetime: "2026-11-29T09:48",
   patientStart: "2026-11-29T09:48",
   auditID: "TEST01",
-  insulinRate: "0.05",
   config,
 };
 
@@ -62,7 +62,7 @@ export const fixtureA = {
   insulinDeliveryMethod: "",
   calculations: {
     guidelineVersion: "2026",
-    weight: { actual: 50, used: 50, limit: 95.05, isCapped: false },
+    weight: { actual: 50, used: 50, limit: "95.05kg (+3SD weight for male patient aged 14.5 to under 15 years)", isCapped: false },
     severity: { val: "severe" },
     shockBolusVolume: { val: 500, mlsPerKg: 10, cap: 500, isCapped: false },
     initialFluidsVolume: { val: 500, mlsPerKg: 10, cap: 1000, isCapped: false },
@@ -79,6 +79,7 @@ export const fixtureA = {
     hhsBolusVolume: { val: 1000, mlsPerKg: 20 },
     hypertonicSalineVolume: { val: 150, mlsPerKg: 3 },
     mannitolDose: { min: 25, max: 50, gramsPerKg: [0.5, 1] },
+    cerebralOedemaFluidRate: { val: 106.25, maintenancePercentage: 50, deficitReplacementDuration: 72, deficitRate: 62.5, maintenanceRate: 43.75 },
   },
 };
 
@@ -104,7 +105,7 @@ export const fixtureB = {
   insulinDeliveryMethod: "pen",
   calculations: {
     guidelineVersion: "2026",
-    weight: { actual: 95, used: 85.94, limit: 85.94, isCapped: true },
+    weight: { actual: 95, used: 85.94, limit: "85.94kg (+3SD weight for female patient aged 14.5 to under 15 years)", isCapped: true },
     severity: { val: "moderate" },
     shockBolusVolume: { val: 500, mlsPerKg: 10, cap: 500, isCapped: true },
     initialFluidsVolume: { val: 859.4, mlsPerKg: 10, cap: 1000, isCapped: false },
@@ -121,6 +122,7 @@ export const fixtureB = {
     hhsBolusVolume: { val: 1718.8, mlsPerKg: 20 },
     hypertonicSalineVolume: { val: 257.82, mlsPerKg: 3 },
     mannitolDose: { min: 42.97, max: 85.94, gramsPerKg: [0.5, 1] },
+    cerebralOedemaFluidRate: { val: 118.405, maintenancePercentage: 50, deficitReplacementDuration: 72, deficitRate: 59.68, maintenanceRate: 58.725 },
   },
 };
 
@@ -143,7 +145,7 @@ export const fixtureC = {
   insulinDeliveryMethod: "",
   calculations: {
     guidelineVersion: "2026",
-    weight: { actual: 140, used: 105.71, limit: 105.71, isCapped: true },
+    weight: { actual: 140, used: 105.71, limit: "105.71kg (+3SD weight for male patient aged 17 to under 17.5 years)", isCapped: true },
     severity: { val: "severe" },
     shockBolusVolume: { val: 500, mlsPerKg: 10, cap: 500, isCapped: true },
     initialFluidsVolume: { val: 1000, mlsPerKg: 10, cap: 1000, isCapped: true },
@@ -160,6 +162,7 @@ export const fixtureC = {
     hhsBolusVolume: { val: 2114.2, mlsPerKg: 20 },
     hypertonicSalineVolume: { val: 317.13, mlsPerKg: 3 },
     mannitolDose: { min: 52.855, max: 105.71, gramsPerKg: [0.5, 1] },
+    cerebralOedemaFluidRate: { val: 199.89, maintenancePercentage: 50, deficitReplacementDuration: 72, deficitRate: 132.93, maintenanceRate: 66.9625 },
   },
 };
 

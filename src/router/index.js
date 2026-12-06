@@ -8,13 +8,14 @@
  *   /form-protocol-purpose     Form 2  — episode type (new / existing patient)
  *   /form-patient-details      Form 3  — patient demographics
  *   /form-clinical-details     Form 4  — clinical measurements
- *   /form-override-confirm     (conditional) — weight limit override confirmation
+ *   /form-override-confirm     (conditional) — low weight (below -2SD) override confirmation
  *   /form-audit-details        Form 5  — audit / governance fields
- *   /generate-protocol         Output  — PDF generation and display
+ *   /generate-protocol         Output  — care pathway built in the browser and printed
  *
  * Standalone tools:
  *   /sodium-osmo               Form 6  — sodium / osmolality calculator
  *   /privacy-policy            Privacy policy (fetches config independently)
+ *   /overview-algorithm        One-page overview algorithm (view and print)
  *
  * Retrospective audit flow:
  *   /form-retrospective-start  Form 8/9 — lookup or create a retrospective record
@@ -74,6 +75,11 @@ const router = createRouter({
       path: "/generate-protocol",
       name: "generate-protocol",
       component: () => import("../views/GenerateProtocol.vue"),
+    },
+    {
+      path: "/overview-algorithm",
+      name: "overview-algorithm",
+      component: () => import("../views/OverviewAlgorithm.vue"),
     },
     // Dev-only preview of the care pathway with synthetic fixtures.
     ...(import.meta.env.DEV

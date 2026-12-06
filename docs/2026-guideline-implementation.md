@@ -5,7 +5,7 @@ Implements the decisions in:
 - **ICP**: *BSPED DKA ICP v1.7 review against the 2026 guideline* (03/12/2026) → ICP **v2.0**
 - **ALG**: *BSPED DKA overview algorithm review against the 2026 guideline* (03/12/2026) → algorithm **Version 3**
 
-Reference: *Draft BSPED DKA Guideline 2026* (03/12/2026). Section numbers below refer to it.
+Reference: *Draft BSPED DKA Guideline 2026* (03/12/2026, updated 06/12/2026). Section numbers below refer to it. The latest copies of the guideline and review documents are in `dka-calculator-api/docs/`.
 
 Status key: **Done** – implemented as decided · **No change** – decision was "No change", "Not needed" or "Don't add" · **OPEN** – awaiting decision · **Check** – implemented with an interpretation that needs confirming.
 
@@ -21,7 +21,7 @@ Where to look:
 
 | # | Topic | Status | Where |
 | -- | ----- | ------ | ----- |
-| A1 | Hypokalaemia: stop or reduce insulin | **OPEN** | `fc10-hypokalaemia.js` `PENDING_HYPOKALAEMIA_INSULIN` (printed as a yellow, dashed "DECISION PENDING" box; the renderer refuses to build a pathway in a production bundle while it is present). Algorithm has no hypokalaemia branch (ALG C5 declined), so nothing to change there |
+| A1 | Hypokalaemia: stop or reduce insulin | Done (decided 06/12/2026) | `fc10-hypokalaemia.js`: "Consider temporarily reducing the insulin rate, or stopping the insulin infusion if the potassium is falling rapidly" (matches guideline 11.2.1(i), updated 06/12/2026). Algorithm has no hypokalaemia branch (ALG C5 declined), so nothing to change there |
 | A2 | Pump restart "at least 60 minutes" | Done | see B41 |
 | A3 | 2-hour review | No change (ICP already has it) | – |
 | A4 | HHS > 33 mmol/L | Done | see B5, B62 |
@@ -34,10 +34,10 @@ Where to look:
 
 | # | Change | Status | Where |
 | -- | ------ | ------ | ----- |
-| B1 | 2021 → 2026 guideline; version 2.0 | Done | `p01-title.js`; version in `src/assets/fetchConfig.js` (`ICP_VERSIONS.html`) |
+| B1 | 2021 → 2026 guideline; version 2.0 | Done | `p01-title.js`; version in `src/assets/fetchConfig.js` (`icpVersion`) |
 | B2 | Typos; appendix 4 page range | Done | `p02-intro.js` (appendix 4 now "Pages 16–18") |
 | B3 | Ketones ≥ 3; urine ketones 2+ or greater | Done | `fc01-assessment.js` biochemistry list and DKA criteria |
-| B4 | Glucose "≥ 11 mmol/L" only | Done – **Check** | `fc01-assessment.js` info box; also the "Hyperglycaemia (≥11mmol/L)" line in the biochemistry box, for consistency |
+| B4 | Glucose "≥ 11 mmol/L" only | Done (confirmed 06/12/2026) | `fc01-assessment.js` info box; also the "Hyperglycaemia (≥11mmol/L)" line in the biochemistry box, for consistency |
 | B5 | HHS > 33 mmol/L | Done | `fc01-assessment.js` |
 | B6 | "responsible paediatrician" | No change | – |
 | B7 | Critical care review alert on FC2 | Done | `fc02-resuscitation.js` `criticalCareWarning` |
@@ -54,7 +54,7 @@ Where to look:
 | B18 | Weight +3SD for all calculations; fluid overload | Done | `fc04-fluids.js` `weightWarning` (points to appendix 2 for the tables, see C2) |
 | B19 | Use the more severe | Done | `fc04-fluids.js` `severityNote` (blue box beside the severity boxes) |
 | B20 | "initial fluids (maximum 1000 mL)" | Done | `fc04-fluids.js` |
-| B21 | Isotonic crystalloid; BG < 14 → glucose fluids | Done – **Check** | `fc04-fluids.js` `startFluids` / `startFluidsGlucose` (your agreed interpretation). "Once initial bolus is complete" now reads "Once initial fluids or boluses are complete", and the starting-rate qualifier "(after initial fluids)" |
+| B21 | Isotonic crystalloid; BG < 14 → glucose fluids | Done (confirmed 06/12/2026) | `fc04-fluids.js` `startFluids` / `startFluidsGlucose` (your agreed interpretation). "Once initial bolus is complete" now reads "Once initial fluids or boluses are complete", and the starting-rate qualifier "(after initial fluids)" |
 | B22 | Balanced crystalloid wording | Done | `fc04-fluids.js` `plasmalyteInfo` |
 | B23 | Early enteral potassium (on FC5) | Done | `fc05-insulin.js` `enteralPotassiumInfo` |
 | B24 | 0.05 Units/kg/hour for all; +3SD weight | Done | `fc05-insulin.js` `rateInfo`; FC5 weight box shows the weight used |
@@ -77,7 +77,7 @@ Where to look:
 | B41 | Pump "at least 60 minutes" | Done | `fc07-ongoing.js` |
 | B42 | "consider re-starting DKA pathway" | No change | – |
 | B43 | Diabetes team prompt | See B44 | – |
-| B44 | "Alert the local diabetes team" on FC8 | Done – **Check** | `fc08-audit.js` `diabetesTeam`: placed on the main path just before "End of DKA Pathway" (guideline 10.4.3 applies to every episode, not just preventable ones) |
+| B44 | "Alert the local diabetes team" on FC8 | Done (confirmed 06/12/2026) | `fc08-audit.js` `diabetesTeam`: placed on the main path just before "End of DKA Pathway" (guideline 10.4.3 applies to every episode, not just preventable ones) |
 | B45 | Typos | Done | `fc08-audit.js` ("adherence"; blank ICP "episode"). The app's audit form still says "adherance" (`src/assets/inputs/auditInputs.js`) |
 | B46 | Serial data sheet corrected sodium note | Done | `t01-serial-data.js` |
 | B47 | Phosphate/calcium/magnesium columns | No change | – |
@@ -85,11 +85,11 @@ Where to look:
 | B49 | Early cerebral oedema signs | Done | `fc09-cerebral-oedema.js` |
 | B50 | Hypertonic saline preferred 3 mL/kg; mannitol 0.5–1 g/kg; don't delay | Done | `fc09-cerebral-oedema.js`. The "Choose option most readily available" diamond is replaced by a box: "Treat immediately. Do not delay to source either option: give what is available". Calculated volume (mL) and mannitol dose range (g) are pre-filled |
 | B51 | Repeat either agent; additive | Done | `fc09-cerebral-oedema.js` |
-| B52 | ½ maintenance, 72 hours | No change | – |
+| B52 | ½ maintenance, 72 hours | No change to the wording | A pre-filled "Restricted fluid rate" was added beneath it (API `cerebralOedemaFluidRate`, 06/12/2026; see flags) |
 | B53 | "Adopt neuroprotective measures" | Done | `fc09-cerebral-oedema.js` |
 | B54 | Perfusion / PICU discussion | No change | – |
 | B55 | CT with contrast; radiologist | Done | `fc09-cerebral-oedema.js` |
-| B56 | Hypokalaemia insulin action | **OPEN** | see A1 |
+| B56 | Hypokalaemia insulin action | Done | see A1 |
 | B57 | Oral/NG potassium 2 mmol/kg/day | Done | `fc10-hypokalaemia.js` |
 | B58 | 3.9 mmol/L or below | Done | `fc11-hypoglycaemia.js` |
 | B59 | 3 mL/kg of 10% glucose | Done | `fc11-hypoglycaemia.js` |
@@ -109,7 +109,7 @@ Where to look:
 | C6 | Phosphate (with oral dosing table) | Done | `appendices.js` `notes.sections` "Phosphate" |
 | C7 | Thrombosis | Done | `appendices.js` "Risk of venous thrombosis" |
 | C8 | KCl 40 mmol/L for gastric losses | Done | `appendices.js` "Fluid losses" |
-| C9 | HHS wording; consultant paediatrician on duty | Done – **Check** | `appendices.js` "Other complications" ("ketosis in type 2 diabetes" also removed, to match guideline 11.7.3) |
+| C9 | HHS wording; consultant paediatrician on duty | Done (confirmed 06/12/2026) | `appendices.js` "Other complications" ("ketosis in type 2 diabetes" also removed, to match guideline 11.7.3) |
 | C10 | Hyperchloraemia, albumin, bicarbonate, oral fluids | No change | ("nausea of vomiting" typo corrected) |
 
 Other corrections made at the same time (typos only): "MONTORING" (FC5), "may repeated" (FC9, wording replaced by B51), "hemodynamic" → "haemodynamic" (FC13), "ml" → "mL" (FC2, FC11).
@@ -121,7 +121,7 @@ Other corrections made at the same time (typos only): "MONTORING" (FC5), "may re
 | # | Change | Status | Where (`src/algorithm/content.js`) |
 | -- | ------ | ------ | ----- |
 | A1 | Potassium bracket unchanged; fluid wording via B8 | Done | `ivTherapy` |
-| A2 | Remove "or pH normal" | Done – **Check** | `resolution` (reworded to guideline 10.3.1: alert, tolerating fluids without nausea or vomiting, ketosis resolving) |
+| A2 | Remove "or pH normal" | Done (confirmed 06/12/2026) | `resolution` (reworded to guideline 10.3.1: alert, tolerating fluids without nausea or vomiting, ketosis resolving) |
 | A3 | SC insulin timing | Done | `resolution` |
 | A4 | "Reduce maintenance to 50% and replace deficit over 72 hours" | Done | `oedemaManagement` |
 | A5 | No C items | No change | – |
@@ -141,7 +141,7 @@ Other corrections made at the same time (typos only): "MONTORING" (FC5), "may re
 | B14 | See A4 | Done | – |
 | B15 | Neuroprotective line | No change | – |
 | B16 | Remove restart; add insulin increase; typo | Done | `acidosisManagement` |
-| B17 | Footnote isotonic crystalloid | Done – **Check** | `fluidsNote` ("Excluding boluses **and initial fluids**", in line with B7) |
+| B17 | Footnote isotonic crystalloid | Done – **awaiting decision** | `fluidsNote` ("Excluding boluses **and initial fluids**", in line with B7) |
 | B18 | 3.9 mmol/L or below | Done | `fallingGlucose` |
 | B19 | Don't stop IV fluids | Done | `resolution` |
 | B20 | Footer | No change | – |
@@ -151,61 +151,90 @@ Other corrections made at the same time (typos only): "MONTORING" (FC5), "may re
 
 ## Calculator (DKA Calculator) changes
 
-The ICP v2.0 renderer is written for a **2026 calculation set** from the API. Until the API provides it, `/generate-protocol` in dev will stop with "The care pathway needs the 2026 guideline calculations…".
+The client supports the 2026 guideline only. The ICP v1.7 pdfmake renderer (`docDef.js`, `imageStore.js`, `webWorker.js`, `pdfFonts.js`), the pdfmake dependency and the v1.7 blank PDF have been removed. The QR encoder was vendored (`src/pathway/lib/qrEnc.js`, identical output).
 
-### Client changes already made
+### Client changes made
 
-- `GenerateProtocol.vue` sends `guidelineVersion: "2026"` (HTML renderer) or `"2021"` (pdfmake). The current API ignores the field.
-- `fetchConfig.js`: the ICP version follows the renderer (v2.0 draft for HTML, v1.7 for pdfmake).
+- **Weight** (`clinicalInputs.js`, `FormClinicalDetails.vue`):
+  - the +2SD upper check and "use +2SD" option are removed
+  - the −2SD lower check and its override are kept
+  - when the weight is above +3SD for age, the form says "Calculations will use X kg, the +3SD weight for age". This uses `config.weightLimits3SD`, takes the row at or below the child's age, and is for display only; the API's value is authoritative.
+- **`FormOverrideConfirm.vue`:** now only for a low weight (no 75 kg cap list).
+- **`FormDisclaimer.vue`:** weight paragraph rewritten for +3SD (see flags).
+- **Insulin rate:** the 0.05/0.1 question is removed from the form and is no longer sent (0.05 Units/kg/hour is applied by the API).
+- **`GenerateProtocol.vue`:**
+  - prints the HTML pathway only
+  - the payload no longer sends `insulinRate`, `use2SD` or `guidelineVersion`
+  - "Show working" lists the 2026 calculations.
+- **`fetchConfig.js`:** a single ICP version (2.0, draft); no renderer switch.
+- **`Start.vue`:** "BSPED 2026 Guidelines"; the backup link points to `/DKA-ICP-v2.0.pdf`; a link to the overview algorithm (`/overview-algorithm`, all builds, "DRAFT" watermark while the ICP is a draft); "What's new" rewritten for 2026.
+- **Client version** 3.0 (06/12/2026).
+- **Blank ICP audit QR code** points to `/create-retrospective-episode`.
+- **Shock-status help text:** "initial fluids" instead of "initial bolus".
+- **Show working** includes "Fluid rate after cerebral oedema treatment" (1 dp mL/hour).
+- **Dev only:** the test-patient auto-fill takes a synthetic case in the URL, e.g. `/?autofill=1&age=14.7&sex=female&weight=95&pH=7.15&bicarb=12&shock=true` (also `override=1`).
 
-### Client changes still to make (after the API change)
+### Still to do
 
-1. `FormOverrideConfirm.vue`: remove the +2SD upper check, the "use +2SD" button and the 75 kg cap list. Keep the −2SD lower check and override.
-2. `clinicalInputs.js` `weight.limit`: drop the upper +2SD limit; show "Weight used for calculations: X kg (+3SD for age)" when the API limits the weight.
-3. `FormDisclaimer.vue`: replace "+2SDS or 75kg (whichever is lower)" with the +3SD wording.
-4. `clinicalInputs.js` shock info: "initial bolus" → "initial fluids".
-5. `GenerateProtocol.vue` "show working" panel: change to the 2026 fields (shock bolus, initial fluids, weight used, hypertonic saline, mannitol; no 75 kg limits).
-6. `insulinRate` input: already fixed at 0.05 in the UI; it can stop being sent once the API ignores it.
-7. `Start.vue`: link to the new blank ICP PDF instead of `/DKA-ICP-v1.7.pdf`.
-8. Go-live: set `pathwayRenderer` to `"html"` for production, and `ICP_VERSIONS.html.isDraft` to `false`, at the same time as the API's 2026 calculations go live.
+1. **At sign-off:**
+   - set `icpIsDraft` to `false`
+   - save the blank ICP from `/pathway-preview?blank=1` to `public/DKA-ICP-v2.0.pdf`
+   - check printing in Edge, Firefox and Safari.
+2. **Start page "What's new" card:** drafted for 2026 from guideline 13.1; awaiting your wording check.
+
+`public/localConfig.json` (dev fallback) was regenerated from the local API's `/config` on 06/12/2026. Regenerate it whenever the API config changes. The weight maximum (`validation.weight.max`) stays at **150 kg**: the +3SD limit already caps the weight used, and the maximum is there to catch typing errors.
 
 ### 2026 calculation set: API response contract
 
-`POST /calculate` with `guidelineVersion: "2026"` returns `calculations`:
+The API applies the 2026 rules only. `POST /calculate` returns `calculations`:
 
 ```js
 {
   guidelineVersion: "2026",
-  weight: { actual, used, limit, isCapped },            // used = min(actual, +3SD for age and sex)
-  severity: { val, formula, working },                  // unchanged
-  shockBolusVolume:    { val, mlsPerKg: 10, cap: 500,  isCapped, formula, working },
-  initialFluidsVolume: { val, mlsPerKg: 10, cap: 1000, isCapped, formula, working },
+  weight: { actual, used, limit, isCapped, formula, working },  // used = min(actual, +3SD for age and sex); limit is an HTML string, e.g. "105.71kg (+3SD weight for male patient aged 17 to under 17.5 years)"
+  severity: { val, formula, working },
+  shockBolusVolume:    { val, mlsPerKg: 10, cap: 500,  isCapped, formula, limit, working },
+  initialFluidsVolume: { val, mlsPerKg: 10, cap: 1000, isCapped, formula, limit, working },
   deficit: {
-    percentage: { val, formula, working },             // unchanged
+    percentage: { val, formula, working },
     volume: { val, formula, working },                  // no absolute cap
     volumeLessInitialFluids: { val, initialFluidsToSubtract, formula, working },  // 0 if shocked
     rate: { val, formula, working },
   },
   maintenance: { volume: { val, formula, working }, rate: { val, formula, working } },  // no absolute cap
   startingFluidRate: { val, formula, working },
-  insulinRate: { val, unitsPerKgPerHour: 0.05, formula, working },                    // no cap
-  glucoseBolusVolume:     { val, mlsPerKg: 3,  formula, working },                     // no cap
-  hhsBolusVolume:         { val, mlsPerKg: 20, formula, working },                     // no cap
+  insulinRate: { val, unitsPerKgPerHour: 0.05, formula, working },
+  glucoseBolusVolume:     { val, mlsPerKg: 3,  formula, working },
+  hhsBolusVolume:         { val, mlsPerKg: 20, formula, working },
   hypertonicSalineVolume: { val, mlsPerKg: 3,  formula, working },
-  mannitolDose: { min, max, gramsPerKg: [0.5, 1], formula, working },                 // grams
+  mannitolDose: { min, max, gramsPerKg: [0.5, 1], formula, working },  // grams
+  cerebralOedemaFluidRate: {               // mL/hour, after hypertonic saline or mannitol (guideline 11.1.8)
+    val, maintenancePercentage: 50, deficitReplacementDuration: 72,
+    deficitRate,                           // deficit.volumeLessInitialFluids.val / 72
+    maintenanceRate,                       // 50% of maintenance.rate.val
+    formula, working,
+  },
   errors: []
 }
 ```
 
-All weight-based values use `weight.used`. +3SD limit: the guideline 13.6 table row **at or below** the child's age (half-year rows), by sex; 18 years and over use the 18-year row.
+All weight-based values use `weight.used`. +3SD limit: the guideline 13.6 table row **at or below** the child's **unrounded** age (half-year rows), by sex; 18 years and over use the 18-year row. `GET /config` serves the tables as `weightLimits3SD`. Only the shock bolus and initial fluids have `limit`/`isCapped`; all numbers are unrounded. For retrospective episodes `calculations` is the string "not done for retrospective episodes".
 
-Rounding on the ICP: volumes to whole mL, rates to 1 dp, insulin to 2 dp, mannitol to 1 dp (g), weight used to 2 dp.
+`POST /calculate` requires `weight` as a JSON number (a string is rejected with a 400) and `weightLimitOverride`, which now bypasses only the −2SD check. `insulinRate`, `use2SD` and `guidelineVersion` are ignored if sent.
+
+`GET /config` 2026 keys: `guidelineVersion`, `weightLimits3SD`, `mlsPerKg` (`shockBolus`, `initialFluids`, `glucoseBolus`, `hhsBolus`, `hypertonicSaline`), `maxVolumes` (`shockBolus`, `initialFluids`), `insulin.unitsPerKgPerHour`, `mannitol.gramsPerKg`, `cerebralOedemaFluids` (`maintenancePercentage`, `deficitReplacementDuration`). Removed: `caps`, `indicatorCoordinates`, `weightLimits.*.upper`, `weightLimits.max`, `validation.insulinRate`, `validation.patientAgeMonths`, and the old `mlsPerKg` keys.
+
+Rounding on the ICP: volumes to whole mL, rates to 1 dp (including the cerebral oedema fluid rate), insulin to 2 dp, mannitol to 1 dp (g), weight used to 2 dp.
 
 ---
 
 ## Flags for clinical review
 
-1. **A1 / B56 (open):** hypokalaemia insulin action. Replace `PENDING_HYPOKALAEMIA_INSULIN` once decided.
-2. **Rounding of new pre-filled values** (hypertonic saline to whole mL, mannitol to 1 decimal place in grams): please confirm.
-3. **Items marked "Check" above:** implemented with an interpretation; please confirm the wording.
-4. **B33:** medical reviews still define severe DKA by pH only, while nursing (B30) includes bicarbonate < 5. This follows the "Not needed" decision, but the two parts of flow chart 6 now differ.
+1. **A1 / B56:** decided 06/12/2026; ICP matches guideline 11.2.1(i).
+2. **B33:** medical reviews still define severe DKA by pH only, while nursing (B30) includes bicarbonate < 5. This follows the "Not needed" decision; accepted for now (06/12/2026).
+3. **Algorithm B17** (footnote "Excluding boluses and initial fluids"): awaiting decision.
+4. **ICP B25** (potassium < 3.0 alert wording): implemented as the agreed interpretation; awaiting your check.
+5. **Cerebral oedema fluid rate** (flow chart 9): pre-filled as "Restricted fluid rate: [X] mL/hour", with the note "½ maintenance + deficit over 72 hours, using the deficit calculated at the start of treatment" (pre-filled ICP only; the blank ICP shows an empty box without the note). It uses the starting deficit less initial fluids and does not allow for fluid already given. Whether guideline 11.1.8 means the starting deficit or the deficit still to be replaced is not yet confirmed with the guideline authors. Not on the algorithm (no patient-specific values there).
+6. **Disclaimer** (`FormDisclaimer.vue`): the weight paragraph now describes the +3SD limit and the −2SD override. Legal wording, so please review.
+
+Confirmed 06/12/2026: rounding of the new pre-filled values; ICP B4, B21, B44, C9; algorithm A2.

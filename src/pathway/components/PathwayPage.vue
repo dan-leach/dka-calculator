@@ -27,14 +27,11 @@ const props = defineProps({
   titleWidth: { type: Number, default: 90 },
   header: { type: Boolean, default: true },
   landscape: { type: Boolean, default: false },
-  /** imageStore key of the original Lucidchart page (dev overlay only). */
-  overlayKey: { type: String, default: "" },
 });
 
 const ctx = usePathway();
 const w = computed(() => (props.landscape ? 297 : 210));
 const h = computed(() => (props.landscape ? 210 : 297));
-const overlaySrc = computed(() => ctx.overlays?.value?.[props.overlayKey] || "");
 </script>
 
 <template>
@@ -87,13 +84,6 @@ const overlaySrc = computed(() => ctx.overlays?.value?.[props.overlayKey] || "")
       <slot />
 
       <div v-if="ctx.model.watermark" class="pw-watermark">{{ ctx.model.watermark }}</div>
-      <img
-        v-if="overlaySrc"
-        class="pw-overlay pathway-no-print"
-        :class="{ 'pw-overlay-landscape': landscape }"
-        :src="overlaySrc"
-        alt=""
-      />
     </div>
   </section>
 </template>
@@ -191,17 +181,5 @@ const overlaySrc = computed(() => ctx.overlays?.value?.[props.overlayKey] || "")
   font-weight: bold;
   color: var(--c-watermark);
   pointer-events: none;
-}
-.pw-overlay {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 210mm;
-  opacity: 0.4;
-  pointer-events: none;
-  mix-blend-mode: multiply;
-}
-.pw-overlay-landscape {
-  width: 297mm;
 }
 </style>

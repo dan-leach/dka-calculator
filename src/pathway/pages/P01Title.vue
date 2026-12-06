@@ -17,7 +17,7 @@ const m = model;
 </script>
 
 <template>
-  <PathwayPage section="none" :header="false" overlay-key="titlePage">
+  <PathwayPage section="none" :header="false">
     <img class="logo" :src="logo" alt="British Society for Paediatric Endocrinology and Diabetes" />
 
     <TextBlock :at="[10, 49, 190]" align="center" size="xl" :text="c.subtitle" />

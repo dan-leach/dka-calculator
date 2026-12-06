@@ -28,7 +28,7 @@ const repeatBolusRows = [188.5, 199, 209.5];
 </script>
 
 <template>
-  <PathwayPage section="main" :title="c.title" overlay-key="flowChart2">
+  <PathwayPage section="main" :title="c.title">
     <template #wires>
       <Wire :points="[[105, 34.5], [105, 40.8]]" />
       <Wire :points="[[105, 72], [105, 81.8]]" />

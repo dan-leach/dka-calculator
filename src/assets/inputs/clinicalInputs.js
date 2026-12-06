@@ -280,7 +280,7 @@ export const clinicalInputs = {
     val: null,
     label: "Weight",
     form: [4],
-    info: "Weight is used to calculate fluid volumes for boluses, deficit replacement and maintenance. It is stored by the DKA Calculator for audit purposes. If the weight provided falls outside 2 standard deviations of the mean for age, whether or not you override this limit is also recorded.",
+    info: "Weight is used to calculate fluid volumes, insulin and other weight-based doses. In line with the BSPED 2026 guideline, calculations use the actual weight up to a maximum of +3SD above the mean weight for age. Weight is stored by the DKA Calculator for audit purposes. If the weight provided is more than 2 standard deviations below the mean for age, whether or not you override this limit is also recorded.",
     min() {
       return config.value.validation.weight.min;
     },
@@ -290,30 +290,41 @@ export const clinicalInputs = {
     step: 0.01,
     limit: {
       /**
-       * Returns the lower weight limit based on patient sex and age in months.
-       * @returns {number} - The lower weight limit.
+       * Lower weight limit (-2SD for age, by sex and age in months). A weight
+       * below it needs the clinician to override the limit.
+       * @returns {number}
        */
       lower() {
         return config.value.weightLimits[data.value.inputs.patientSex.val]
           .lower[data.value.inputs.patientDOB.ageMonths()];
       },
       /**
-       * Returns the upper weight limit based on patient sex and age in months, capped by the maximum allowed weight.
-       * @returns {number} - The upper weight limit.
+       * +3SD weight for age (guideline 13.6; config.weightLimits3SD, rows of
+       * [age in years, kg]): the row at or below the child's age. Calculations
+       * (done by the API) use the actual weight up to this limit.
+       * @returns {number|null} null if the config has no +3SD table
        */
-      upper() {
-        let upper =
-          config.value.weightLimits[data.value.inputs.patientSex.val].upper[
-            data.value.inputs.patientDOB.ageMonths()
-          ];
-        if (upper > config.value.weightLimits.max)
-          upper = config.value.weightLimits.max;
-        return upper;
+      plus3SD() {
+        const rows = config.value.weightLimits3SD?.[data.value.inputs.patientSex.val];
+        const age = data.value.inputs.patientDOB.patientAge.val;
+        if (!rows || age == null) return null;
+        let limit = null;
+        for (const [rowAge, kg] of rows) if (rowAge <= age) limit = kg;
+        return limit;
+      },
+      /**
+       * The weight the calculations will use when it is lower than the
+       * weight entered (i.e. the +3SD limit applies), otherwise null.
+       * @returns {number|null}
+       */
+      weightUsed() {
+        const limit = this.plus3SD();
+        const weight = Number.parseFloat(data.value.inputs.weight.val);
+        return limit != null && weight > limit ? limit : null;
       },
       exceeded: false,
       override: false,
       overrideConfirm: false,
-      use2SD: false,
       overrideLabel: "Override weight limit",
     },
     /**
@@ -326,10 +337,6 @@ export const clinicalInputs = {
         this.errors = "Weight must be provided. ";
         return false;
       }
-
-      // If was set to +2SD from override page and then subsequently changed, remove use2SD flag
-      if (this.val != this.limit.upper().toFixed(2))
-        this.limit.use2SD = false;
 
       this.val = Number.parseFloat(this.val).toFixed(2);
 
@@ -345,18 +352,16 @@ export const clinicalInputs = {
       this.errors = errors.join(" ");
       if (errors.length) return false;
 
+      // Only a low weight needs an override. A weight above +3SD for age is
+      // accepted: the calculations use the +3SD weight (see limit.weightUsed).
       if (
         Number.parseFloat(this.val) <
-          Number.parseFloat(this.limit.lower().toFixed(2)) ||
-        Number.parseFloat(this.val) >
-          Number.parseFloat(this.limit.upper().toFixed(2))
+        Number.parseFloat(this.limit.lower().toFixed(2))
       ) {
         this.limit.exceeded = true;
         if (!this.limit.override) {
-          this.errors += `Weight must be within 2 standard deviations of the mean for age (upper limit ${
-            config.value.weightLimits.max
-          } kg) (range ${this.limit.lower().toFixed(2)} kg to ${this.limit
-            .upper()
+          this.errors += `Weight is more than 2 standard deviations below the mean for age (lower limit ${this.limit
+            .lower()
             .toFixed(2)} kg).`;
         }
       } else {
@@ -374,7 +379,7 @@ export const clinicalInputs = {
     label: "Is the patient clinically shocked?",
     privacyLabel: "Clinical shock status",
     form: [4],
-    info: "Clinical shock status is used to indicate initial resuscitation strategy on the care pathway and to determine if the initial bolus is subtracted from the fluid deficit as part of the fluid calculations. It is stored by the DKA Calculator for audit purposes.",
+    info: "Clinical shock status is used to indicate initial resuscitation strategy on the care pathway and to determine if the initial fluids are subtracted from the fluid deficit as part of the fluid calculations. It is stored by the DKA Calculator for audit purposes.",
     /**
      * Validates the clinical shock status.
      * @returns {boolean} - True if the status is selected, false otherwise.
@@ -383,25 +388,6 @@ export const clinicalInputs = {
       this.errors = "";
       if (!this.val)
         this.errors += "Clinical shock status must be selected. ";
-      return !this.errors;
-    },
-    errors: "",
-  },
-
-  insulinRate: {
-    val: "0.05",
-    label: "What starting rate of insulin is required?",
-    privacyLabel: "Insulin starting rate",
-    form: [4],
-    info: "Insulin starting rate (in Units/kg/hour) is used to calculate an insulin rate in Units/hr. It is stored by the DKA Calculator for audit purposes.",
-    /**
-     * Validates the insulin starting rate.
-     * @returns {boolean} - True if the rate is selected, false otherwise.
-     */
-    isValid() {
-      this.errors = "";
-      if (!this.val)
-        this.errors += "Insulin starting rate must be selected. ";
       return !this.errors;
     },
     errors: "",

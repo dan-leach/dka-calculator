@@ -19,20 +19,27 @@
 import { data } from "./data.js";
 import { config } from "./fetchConfig.js";
 
-/** Date `years` before today as yyyy-mm-dd, so the test patient never ages out. */
+/**
+ * Date `years` (may be fractional, e.g. 14.7) before today as yyyy-mm-dd, so
+ * the test patient never ages out. Uses the same average year length as
+ * ageInYears() (validators.js).
+ */
 function yearsAgo(years) {
-  const d = new Date();
-  d.setFullYear(d.getFullYear() - years);
+  const d = new Date(Date.now() - years * 365.25 * 24 * 60 * 60 * 1000);
   const pad = (n) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
 /**
  * Fills all inputs for a new (non-retrospective) test episode.
+ * @param {Object} [overrides] - synthetic test cases (all optional):
+ *   { age (years, may be fractional), sex ("male"|"female"), weight (kg),
+ *     pH, bicarbonate, shock (boolean), override (low weight override) }
  * @returns {string[]} labels and errors of any input that failed validation
  *   (empty when every form is complete and valid).
  */
-export function fillTestPatient() {
+export function fillTestPatient(overrides = {}) {
+  const o = overrides;
   const i = data.value.inputs;
   data.value.retrospectiveEpisode = false;
 
@@ -42,8 +49,8 @@ export function fillTestPatient() {
 
   // Form 3 – patient details (fictitious)
   i.patientName.val = "Joe Bloggs";
-  i.patientDOB.val = yearsAgo(14);
-  i.patientSex.val = "male";
+  i.patientDOB.val = yearsAgo(o.age ?? 14);
+  i.patientSex.val = o.sex ?? "male";
   i.patientNHS.optOut.val = false;
   i.patientNHS.val = "9990000000";
   i.patientHospNum.val = "";
@@ -58,15 +65,14 @@ export function fillTestPatient() {
   i.protocolStartDatetime.minDateString.build();
   i.protocolStartDatetime.maxDate.build();
   i.protocolStartDatetime.maxDateString.build();
-  i.pH.val = 7.0;
-  i.bicarbonate.val = 8;
+  i.pH.val = o.pH ?? 7.0;
+  i.bicarbonate.val = o.bicarbonate ?? 8;
   i.glucose.val = 30;
   i.ketones.val = 6;
-  i.weight.val = 50;
-  i.weight.limit.override = false;
-  i.weight.limit.overrideConfirm = false;
-  i.shockPresent.val = "false";
-  i.insulinRate.val = "0.05";
+  i.weight.val = o.weight ?? 50;
+  i.weight.limit.override = !!o.override;
+  i.weight.limit.overrideConfirm = !!o.override;
+  i.shockPresent.val = o.shock ? "true" : "false";
   i.preExistingDiabetes.val = "false";
   i.insulinDeliveryMethod.val = "";
 

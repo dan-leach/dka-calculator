@@ -74,5 +74,18 @@ export default {
       "Once the patient is stable, exclude other diagnoses by CT scan (with contrast to exclude thrombosis; discuss with a radiologist first)",
     ],
   },
+  /**
+   * Pre-filled restricted fluid rate (API calculations.cerebralOedemaFluidRate):
+   * 50% maintenance + deficit over 72 hours, using the deficit (less initial
+   * fluids) calculated at the start of treatment. Whether guideline 11.1.8
+   * means that deficit or the deficit still to be replaced is not yet
+   * confirmed, so `note` says how the value was calculated. The note is
+   * printed on the pre-filled ICP only.
+   */
+  restrictedRate: {
+    label: "Restricted fluid rate:",
+    unit: "mL/hour",
+    note: "½ maintenance + deficit over 72 hours, using the deficit calculated at the start of treatment",
+  },
   end: "Return to\nMAIN PROTOCOL\nsection",
 };

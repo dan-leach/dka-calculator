@@ -22,7 +22,7 @@ const rows = [
 </script>
 
 <template>
-  <PathwayPage section="main" :title="c.title" :title-top="4.6" overlay-key="flowChart3">
+  <PathwayPage section="main" :title="c.title" :title-top="4.6">
     <template #wires>
       <Wire :points="[[105, 28], [105, 34.3]]" />
       <Wire :points="[[105, 269.5], [105, 275.8]]" />

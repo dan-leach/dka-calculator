@@ -57,11 +57,12 @@ onMounted(() => {
         should rely.
       </p>
       <p>
-        The DKA calculator allows a maximum weight for age of +2SDS or 75kg
-        (whichever is lower), and a minimum weight for age of -2SDS. There is
-        the facility to override these weight limits but clinicians do this at
-        their own risk and the BSPED accepts no liability for any adverse
-        events. Neither BSPED nor the ICP or website authors accept any
+        In line with the BSPED 2026 guideline, the DKA calculator uses the
+        actual weight up to a maximum of +3SDS above the mean weight for age
+        for all weight-based calculations, and allows a minimum weight for age
+        of -2SDS. There is the facility to override the minimum weight limit
+        but clinicians do this at their own risk and the BSPED accepts no
+        liability for any adverse events. Neither BSPED nor the ICP or website authors accept any
         liability for any errors arising from the use of this tool or protocols
         generated.
       </p>

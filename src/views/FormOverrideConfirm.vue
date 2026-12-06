@@ -1,10 +1,14 @@
 <script setup>
+/**
+ * Confirmation page shown when the clinician has overridden the low weight
+ * limit (weight more than 2 standard deviations below the mean for age).
+ *
+ * There is no upper weight override under the 2026 guideline: a weight above
+ * +3SD for age is accepted and the calculations use the +3SD weight.
+ */
 import { data } from "../assets/data.js";
 import router from "../router";
-import Swal from "sweetalert2";
-import { inject } from "vue";
 import { useFormGuard } from "../composables/useFormGuard.js";
-const config = inject("config");
 
 /**
  * Function to handle the 'Continue' button click event
@@ -15,34 +19,15 @@ const continueClick = () => {
   router.push("/form-audit-details");
 };
 
-/**
- * Function to handle the 'use +2SD' button click event
- * Sets the patient weight to 2SD above mean for age and returns the user to the clinical details page to highlight the change
- */
-const use2SD = async () => {
-  router.push("/form-clinical-details");
-  await new Promise((resolve) => setTimeout(resolve, 1000));
-  data.value.inputs.weight.val = data.value.inputs.weight.limit.upper();
-  data.value.inputs.weight.limit.overrideConfirm = false;
-  data.value.inputs.weight.limit.override = false;
-  data.value.inputs.weight.isValid();
-  data.value.inputs.weight.limit.use2SD = true;
-  Swal.fire({
-    text: "Weight updated to use +2SD above the mean for age",
-    icon: "success",
-    toast: true,
-    timer: 2000,
-    showConfirmButton: false,
-  });
-};
-
 useFormGuard(
   [
     { formIndex: 1, redirect: "/form-disclaimer" },
     { formIndex: 3, redirect: "/form-patient-details" },
     { formIndex: 4, redirect: "/form-clinical-details" },
   ],
-  () => { window.scrollTo(0, 0); }
+  () => {
+    window.scrollTo(0, 0);
+  }
 );
 </script>
 
@@ -51,57 +36,15 @@ useFormGuard(
     <h2 class="display-3 text-danger">
       You are overriding the weight safety range
     </h2>
-    <div v-if="data.inputs.weight.val > data.inputs.weight.limit.lower()">
-      <p>
-        You should only continue if you are sure {{ data.inputs.weight.val }}kg
-        is the correct weight and you have considered using a maximum weight of
-        the 98th centile weight for age as per the care pathway.
-      </p>
-      <p>
-        You can proceed with a weight that is outside the expected range,
-        however the calculator has upper limits that cannot be overriden. These
-        are based on a maximum weight of 75kg as per the BSPED Guidelines. Any
-        calculated values that exceed this will be capped as follows:
-      </p>
-      <ul>
-        <li>
-          Daily maintenance volume is capped at 2600mL (Holliday-Segar formula
-          for 75kg)
-        </li>
-        <li>
-          Deficit volume is capped at 7500mL for patients with severe DKA (10%
-          dehydration for 75kg)
-        </li>
-        <li>
-          Deficit volume is capped at 3750mL for patients with mild or moderate
-          DKA (5% dehydration for 75kg)
-        </li>
-        <li>Bolus volumes are capped at 750mL (10mL/kg for 75kg)</li>
-        <li>
-          Insulin rate is capped at 7.5 Units/hour if insulin rate of 0.1
-          Units/kg/hour is selected (0.1 Units/kg/hour for 75kg patient)
-        </li>
-        <li>
-          Insulin rate is capped at 3.75 Units/hour if insulin rate of 0.05
-          Units/kg/hour is selected (0.05 Units/kg/hour for 75kg patient)
-        </li>
-        <li>Glucose bolus is capped at 150mL (2mL/kg for 75kg patient)</li>
-        <li>HHS bolus is capped at 1500mL (20mL/kg for 75kg patient)</li>
-      </ul>
-      <p>
-        <strong
-          >Calculations will be based on {{ data.inputs.weight.val }}kg and only
-          capped if they exceed the values above.</strong
-        ><br />
-        Bear in mind that these caps could still allow significantly excessive
-        values especially if your patient is much smaller than 75kg.
-      </p>
-    </div>
-    <p v-else mx-4>
-      The weight you have entered is less than 2 standard deviations below the
-      mean for age.
+    <p>
+      The weight you have entered ({{ data.inputs.weight.val }}kg) is more than
+      2 standard deviations below the mean for age (lower limit
+      {{ data.inputs.weight.limit.lower().toFixed(2) }}kg).
     </p>
-    <p>Proceed if you are sure {{ data.inputs.weight.val }}kg is correct.</p>
+    <p>
+      Calculations will be based on {{ data.inputs.weight.val }}kg. Proceed only
+      if you are sure this weight is correct.
+    </p>
 
     <div class="nav-btn-row">
       <!--back-->
@@ -112,33 +55,10 @@ useFormGuard(
       >
         Go back and review
       </button>
-      <!--use +2SD (optional — only shown when weight is above lower limit but below max cap)-->
-      <div
-        class="text-center"
-        v-if="
-          data.inputs.weight.limit.upper() != config.weightLimits.max &&
-          data.inputs.weight.val > data.inputs.weight.limit.lower()
-        "
-      >
-        <button type="button" @click="use2SD" class="btn btn-lg btn-primary">
-          Use weight of {{ data.inputs.weight.limit.upper().toFixed(2) }}kg<sup
-            >*</sup
-          >
-          instead
-        </button>
-        <br /><small>* 98th centile weight for age (+2SD)</small>
-      </div>
       <!--proceed-->
-      <button
-        type="button"
-        @click="continueClick"
-        class="btn btn-lg btn-danger"
-        v-html="
-          data.inputs.weight.val >= config.weightLimits.max
-            ? `Proceed with current weight<br /><small>(Calculations will be capped as above)</small>`
-            : `Proceed with weight of ${data.inputs.weight.val}kg`
-        "
-      ></button>
+      <button type="button" @click="continueClick" class="btn btn-lg btn-danger">
+        Proceed with weight of {{ data.inputs.weight.val }}kg
+      </button>
     </div>
   </form>
 </template>
@@ -146,8 +66,5 @@ useFormGuard(
 <style scoped>
 .container {
   max-width: 950px;
-}
-.btn-outline-secondary {
-  width: 150px;
 }
 </style>

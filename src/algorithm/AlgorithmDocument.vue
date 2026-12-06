@@ -4,7 +4,6 @@
  * Provides the minimal document context the shared pathway components need
  * (no patient data: the algorithm is not patient-specific).
  */
-import { ref } from "vue";
 import { providePathway } from "../pathway/lib/context.js";
 import AlgorithmPage from "./AlgorithmPage.vue";
 import "../pathway/styles/pathway.css";
@@ -14,7 +13,7 @@ const props = defineProps({
   watermark: { type: String, default: "" },
 });
 
-providePathway({ model: { watermark: props.watermark }, pageCount: 1, overlays: ref(null) });
+providePathway({ model: { watermark: props.watermark }, pageCount: 1 });
 </script>
 
 <template>

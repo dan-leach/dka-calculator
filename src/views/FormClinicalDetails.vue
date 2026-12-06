@@ -241,6 +241,16 @@ useFormGuard(
           data.inputs.weight.limit.overrideLabel
         }}</label>
       </div>
+      <!-- 2026 guideline: weights above +3SD for age are limited, not blocked -->
+      <div
+        v-if="!data.retrospectiveEpisode && data.inputs.weight.limit.weightUsed()"
+        class="form-text text-primary mx-1"
+        id="weightUsed"
+      >
+        Calculations will use
+        {{ data.inputs.weight.limit.weightUsed().toFixed(2) }} kg, the +3SD
+        weight for age.
+      </div>
       <div
         class="collapse form-text mx-1"
         id="weightInfo"
@@ -299,51 +309,6 @@ useFormGuard(
       </div>
       <div class="collapse form-text text-center mx-1" id="shockPresentInfo">
         {{ data.inputs.shockPresent.info }}
-      </div>
-    </div>
-    <!--insulinRate-->
-    <div class="mb-4">
-      <p class="text-center m-2">
-        {{ data.inputs.insulinRate.label }}
-        <font-awesome-icon
-          :icon="['fas', 'circle-info']"
-          data-bs-toggle="collapse"
-          data-bs-target="#insulinRateInfo"
-          class="ms-2"
-        />
-      </p>
-      <div class="d-flex justify-content-center">
-        <div>
-          <input
-            type="radio"
-            class="btn-check"
-            name="insulinRate"
-            id="0.05"
-            value="0.05"
-            v-model="data.inputs.insulinRate.val"
-            @change="data.inputs.insulinRate.isValid()"
-            autocomplete="off"
-            required
-          />
-          <label class="btn btn-outline-secondary text-nowrap" for="0.05"
-            >0.05 units/kg/hour</label
-          >
-        </div>
-      </div>
-      <div
-        v-if="showErrors"
-        class="form-text text-danger text-center mx-1"
-        id="insulinRateErrors"
-      >
-        {{ data.inputs.insulinRate.errors }}
-      </div>
-      <p class="form-text text-center mx-1 mt-2">
-        The 2026 guideline update recommends a starting rate of 0.05
-        units/kg/hour in all cases. Guidance on when escalation to 0.1
-        units/kg/hour is appropriate is provided in the care pathway.
-      </p>
-      <div class="collapse form-text text-center mx-1" id="insulinRateInfo">
-        {{ data.inputs.insulinRate.info }}
       </div>
     </div>
     <!--preExistingDiabetes-->

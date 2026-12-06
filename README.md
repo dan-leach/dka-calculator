@@ -1,6 +1,6 @@
 # BSPED Paediatric DKA Calculator
 
-A clinical decision-support tool implementing the BSPED Paediatric DKA guidelines. Generates a patient-specific care pathway PDF and supports retrospective audit data entry.
+A clinical decision-support tool implementing the BSPED Paediatric DKA guideline (2026). Generates a patient-specific care pathway (ICP v2.0), printed or saved as PDF from the browser, and supports retrospective audit data entry.
 
 Full clinical and user documentation: https://github.com/dan-leach/dka-calculator/wiki
 
@@ -10,7 +10,7 @@ Full clinical and user documentation: https://github.com/dan-leach/dka-calculato
 
 - **Vue 3** (Composition API) + **Vite 5**
 - **Bootstrap 5** for layout and form controls
-- **pdfmake** for PDF generation (runs in a Web Worker)
+- Care pathway and overview algorithm built as HTML/CSS pages and printed from the browser (`src/pathway/`, `src/algorithm/`)
 - **vue-router 4** for client-side routing
 - **FontAwesome** for icons
 
@@ -84,11 +84,9 @@ npm run preview   # locally preview the production build
 src/
   assets/
     inputs/         # Input definitions and validators for each form section
-    docDef.js       # pdfmake document definition (care pathway PDF)
     fetchConfig.js  # Remote config fetching with local fallback
     data.js         # Shared reactive state (all form inputs live here)
     api.js          # API calls (submit episode, retrospective lookup)
-    webWorker.js    # PDF generation web worker
   components/
     FormField.vue   # Reusable labelled input wrapper
   composables/
@@ -96,8 +94,12 @@ src/
   router/
     index.js        # Route definitions and form-index mapping
   views/            # One Vue SPA view per route
+  pathway/          # Care pathway (ICP v2.0): see src/pathway/README.md
+  algorithm/        # One-page overview algorithm (Version 3)
 public/
   localConfig.json  # Dev fallback config (mirrors the live API response shape)
+  DKA-ICP-v2.0.pdf  # Blank ICP (backup, linked from the start page): print from
+                    # /pathway-preview?blank=1 at sign-off; not yet added
 ```
 
 ---

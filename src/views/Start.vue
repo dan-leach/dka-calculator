@@ -15,8 +15,8 @@ const config = inject("config");
 // Development only: auto-fill every form with the fictitious "Joe Bloggs"
 // test patient, then open the last form so it can be reviewed and generated.
 const autofillErrors = ref([]);
-const autofill = () => {
-  autofillErrors.value = fillTestPatient();
+const autofill = (overrides = {}) => {
+  autofillErrors.value = fillTestPatient(overrides);
   if (autofillErrors.value.length) {
     console.error("Test patient auto-fill failed validation:", autofillErrors.value);
     return;
@@ -24,9 +24,23 @@ const autofill = () => {
   router.push("/form-audit-details");
 };
 // /?autofill=1 does the same on load (development only) — handy as a bookmark.
+// Optional synthetic test case, e.g.
+//   /?autofill=1&age=14.7&sex=female&weight=95&pH=7.15&shock=true
+// (also bicarb=… and override=1 for a low weight). See devAutofill.js.
 onMounted(async () => {
   await router.isReady(); // a push during the initial navigation would be cancelled
-  if (config.value.client.underDevelopment && router.currentRoute.value.query.autofill === "1") autofill();
+  const q = router.currentRoute.value.query;
+  if (!config.value.client.underDevelopment || q.autofill !== "1") return;
+  const num = (v) => (v === undefined ? undefined : Number(v));
+  autofill({
+    age: num(q.age),
+    sex: q.sex,
+    weight: num(q.weight),
+    pH: num(q.pH),
+    bicarbonate: num(q.bicarb),
+    shock: q.shock === "true",
+    override: q.override === "1",
+  });
 });
 </script>
 
@@ -46,7 +60,7 @@ onMounted(async () => {
           real patients.
         </p>
         <template v-if="config.client.underDevelopment">
-          <button type="button" class="btn btn-outline-danger btn-sm" @click="autofill">
+          <button type="button" class="btn btn-outline-danger btn-sm" @click="autofill()">
             Auto-fill test patient (Joe Bloggs)
           </button>
           <small class="text-muted ms-2">
@@ -66,39 +80,106 @@ onMounted(async () => {
       individualised care pathway for managing paediatric diabetic ketoacidosis
       based on the
       <a :href="config.organisations.bsped.dkaGuidelines" target="_blank"
-        >BSPED 2021 Guidelines</a
-      >. Calculations in the care pathway are be pre-filled based on the values
+        >BSPED 2026 Guidelines</a
+      >. Calculations in the care pathway are pre-filled based on the values
       you provide for your patient.
     </p>
     <p class="mx-1">
       If you encounter problems using this tool, a backup version of the care
       pathway (without pre-filled calculations) can be downloaded
-      <a href="/DKA-ICP-v1.7.pdf" target="_blank">here</a>.
+      <a href="/DKA-ICP-v2.0.pdf" target="_blank">here</a>. The one-page
+      overview algorithm can be viewed
+      <router-link to="/overview-algorithm">here</router-link>.
     </p>
     <div class="card border-warning mb-3">
       <div class="card-body">
-        <h5 class="card-title">What's new in the December 2025 update?</h5>
+        <h5 class="card-title">What's new in the 2026 update?</h5>
         <p class="card-text">
-          The retrospective audit process has been improved.
+          The calculator and care pathway now follow the BSPED 2026 DKA
+          guideline.
           <a href="#" data-bs-toggle="collapse" data-bs-target="#changes"
             >Read more about these changes...</a
           >
         </p>
         <div class="collapse my-2" id="changes">
+          <p class="mb-1">Changes to the guidance:</p>
           <ul>
             <li>
-              If an NHS number was not provided at the time of generating the
-              care pathway, it is now possible to enter one retrospectively to
-              allow audit data to be collected.
+              Weight: the actual weight is used, up to a maximum of +3SD above
+              the mean weight for age (replacing the 75kg or 97th centile
+              limit). This applies to all weight-based calculations, and the
+              calculator applies it automatically.
             </li>
             <li>
-              If the calculator was not used for a DKA episode it is now
-              possible to add the episode retrospectively for audit purposes
-              (without generating a care pathway).
+              Resuscitation boluses for shocked patients are limited to 500mL
+              each. The "slow bolus" for patients who are not shocked is now
+              called "initial fluids" and is limited to 1000mL.
             </li>
             <li>
-              The retrospective audit process is easier due to the addition of
-              QR codes to the care pathway.
+              Fluids: any isotonic crystalloid may be used, with balanced
+              crystalloids preferred where available.
+            </li>
+            <li>
+              Diagnosis of shock: tachycardia and prolonged peripheral capillary
+              refill are common in DKA without shock; more reliable signs are
+              listed in the care pathway.
+            </li>
+            <li>
+              Insulin starts at 0.05 Units/kg/hour in all cases; 0.1
+              Units/kg/hour is reserved for ketosis that fails to resolve.
+              Insulin and IV fluids should run through the same cannula.
+            </li>
+            <li>
+              Long-acting insulin is continued in children already taking it,
+              and started no later than the first evening in new diagnoses.
+            </li>
+            <li>
+              Enteral potassium is started if potassium is below 4.0mmol/L.
+            </li>
+            <li>
+              Severe hypophosphataemia (below 0.3mmol/L) is treated even
+              without symptoms. Phosphate, calcium and magnesium are checked
+              every 12 hours if treatment continues beyond 12 hours.
+            </li>
+            <li>
+              Half-hourly neurological observations, where needed, continue for
+              the first 12 hours (or up to 24 hours if concerns persist).
+            </li>
+            <li>
+              Corrected sodium is kept as a tool for interpreting fluid and
+              sodium physiology but no longer drives management.
+            </li>
+            <li>
+              Cerebral oedema: hypertonic saline (3mL/kg) is the preferred
+              treatment, with mannitol as an alternative, and neuroprotective
+              measures are added.
+            </li>
+            <li>
+              Hypoglycaemia: the glucose bolus is increased to 3mL/kg of 10%
+              glucose.
+            </li>
+            <li>
+              Switching to subcutaneous insulin and the advice on preventing
+              thrombosis have been clarified.
+            </li>
+          </ul>
+          <p class="mb-1">Changes to the calculator and care pathway:</p>
+          <ul>
+            <li>
+              The care pathway (version 2.0) has been redesigned and is printed,
+              or saved as a PDF, directly from your browser.
+            </li>
+            <li>
+              It now pre-fills the hypertonic saline volume and mannitol dose
+              for cerebral oedema, and shows the weight used when the +3SD
+              limit applies.
+            </li>
+            <li>
+              The insulin starting rate is no longer asked for, as it is the
+              same for all patients.
+            </li>
+            <li>
+              The overview algorithm (version 3) can be viewed from this page.
             </li>
           </ul>
           You can

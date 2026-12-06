@@ -1,7 +1,6 @@
 # HTML care pathway (`src/pathway/`)
 
-Code-based replacement for the Lucidchart page images and the pdfmake overlay
-in `src/assets/docDef.js`. The 18-page BSPED DKA integrated care pathway
+Replaces the ICP v1.7 Lucidchart page images and pdfmake PDF (removed). The 18-page BSPED DKA integrated care pathway
 (**ICP v2.0, 2026 guideline**) is built from reusable Vue components, filled
 in the browser with the patient's demographics and the calculations returned
 by the API, and printed (or saved as PDF) with the browser's print dialogue.
@@ -15,26 +14,17 @@ What changed from v1.7, item by item: `docs/2026-guideline-implementation.md`
 and `ICP-CHANGELOG.md`.
 
 Patient demographics never leave the browser. The document is built from the
-same request object as the legacy PDF (`GenerateProtocol.vue`
-`prepareWorkerData()`), after the API call has already returned.
+request assembled by `GenerateProtocol.vue` `buildPathwayRequest()`, after the
+API call has already returned.
 
-## Status and switching renderer
+## Status
 
-`pathwayRenderer` in `src/assets/fetchConfig.js` selects the renderer:
-
-| Value     | Output                                                      |
-| --------- | ----------------------------------------------------------- |
-| `html`    | this module: print dialogue / "Save as PDF"                 |
-| `pdfmake` | legacy PDF download (`docDef.js`, `imageStore.js`, worker)  |
-
-It is currently `html` in development and `pdfmake` in production. The two
-renderers need different calculation sets from the API: `html` (ICP v2.0)
-needs the **2026** set and `pdfmake` (ICP v1.7) the **2021** set; the client
-sends `guidelineVersion` accordingly. **Switch production to `html` only
-after ICP v2.0 has been clinically signed off and the API's 2026 calculations
-are live**, and only once the open item (flow chart 10, hypokalaemia) is
-decided: the model refuses to build in a production bundle while a
-`{ pending }` item remains. The legacy files can be removed afterwards.
+ICP v2.0 is a **draft** until clinical sign-off (`icpIsDraft` in
+`src/assets/fetchConfig.js`). It needs the API's **2026 calculation set**
+(`calculations.guidelineVersion === "2026"`); with an older API,
+`buildPathwayModel` stops with a clear message. If an undecided clinical
+item is ever marked `{ pending }` in a content file, the model refuses to
+build in a production bundle.
 
 ## Layout of the module
 
@@ -83,9 +73,7 @@ All positions are millimetres from the top-left of the page:
    `fixture=c`, and `blank=1` for the blank ICP).
    The preview outlines any box whose text overflows in magenta and logs
    `PATHWAY OVERFLOW` in the console. Adjust the box size in `pages/` if so.
-3. Use `&overlay=1` to compare against the original Lucidchart images and
-   `&page=6` to show one page (the overlays are the v1.7 pages, so v2.0
-   wording changes will differ). The algorithm preview is
+3. Use `&page=6` to show one page. The algorithm preview is
    `/algorithm-preview` (`&draft=1` adds a watermark).
 4. Record the change in `ICP-CHANGELOG.md` and get clinical sign-off. Git
    history on `content/` is the version history of the wording.
@@ -100,22 +88,24 @@ the 999 test range, invented values. Never add real patient data.
 - The serial data sheet (page 11) is laid out landscape and rotated onto a
   portrait sheet, so all browsers print it the same way.
 - Users should choose A4, scale 100%. Default "Save as PDF" file name:
-  `DKA Protocol for <name>` (same as the legacy download).
+  `DKA Protocol for <name>`.
+- Blank ICP PDF for the start page and the BSPED website: open
+  `/pathway-preview?blank=1` and save as PDF (A4, scale 100%, no headers or
+  footers) to `public/DKA-ICP-v2.0.pdf`.
 - Verified with Chrome's print engine: 18 A4 pages. Check Edge, Firefox and
   Safari printing before go-live; Safari ignores `@page` size settings.
 
-## Differences from the legacy PDF (intentional)
+## Carried over from ICP v1.7
 
 - Branch highlights (shocked, severity, pre-existing diabetes) are placed by
-  the page layout; `config.indicatorCoordinates` from the API is no longer
-  used by this renderer.
-- QR codes use pdfmake's own encoder (same content and error correction)
-  with a white quiet zone added to help scanning on grey panels.
-- Hospital number, cap messages, rounding and serial times follow docDef.js
-  exactly (`model/buildPathwayModel.js`).
+  the page layout (`PathHighlight`).
+- QR codes use the encoder the v1.7 PDF used (`lib/qrEnc.js`, vendored from
+  pdfmake), with a white quiet zone added to help scanning on grey panels.
+  The audit QR URL format is unchanged (`src/assets/auditQrUrl.js`).
+- Running header, title-page check box, date formats and serial review times
+  are as v1.7.
 - The title-page footer version/date comes from `config.icp`
-  (`icpVersion`, `icpLastUpdated`) instead of being baked into an image.
-- The audit QR URL builder is shared with docDef.js (`src/assets/auditQrUrl.js`).
+  (`icpVersion`, `icpLastUpdated`).
 
 ## Flags (for clinical review)
 
@@ -126,6 +116,6 @@ Remaining:
 | Where | Item |
 | ----- | ---- |
 | Flow chart 8 | Printed preventable-factor list omits "Lack of family awareness of diabetes symptoms", which the app offers; two items appear under two headings; "adherance" is still misspelt in the app |
-| Flow chart 10 | **Open decision** (ICP A1/B56): stop or reduce insulin in hypokalaemia; printed as a highlighted placeholder. Also: no sign-off block (as in v1.7) |
+| Flow chart 10 | No sign-off block (as in v1.7) |
 
 See also "Flags for clinical review" in `docs/2026-guideline-implementation.md`.

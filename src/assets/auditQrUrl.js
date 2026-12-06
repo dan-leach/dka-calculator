@@ -1,9 +1,9 @@
 /**
  * Builds the URL encoded in the retrospective-audit QR code (flow chart 8).
  *
- * Shared by the legacy pdfmake renderer (docDef.js) and the HTML care
- * pathway so both produce exactly the same link. The QR code is generated in
- * the browser and is never sent to the server.
+ * The format is unchanged from ICP v1.7, so the retrospective audit form
+ * (FormRetrospectiveStart.vue) reads QR codes from either version. The QR
+ * code is generated in the browser and is never sent to the server.
  *
  * The audit query object is encoded as URL-safe Base64 (RFC 4648 §5):
  * TextEncoder converts the JSON to UTF-8 bytes before btoa() encodes it, and

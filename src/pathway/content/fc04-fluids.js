@@ -5,8 +5,7 @@
  * actually used are calculated server-side (dka-calculator-api). Keep both in
  * step. Do not edit without clinical sign-off.
  *
- * Moderate DKA = 5% dehydration (API config severity.moderate.deficitPercentage
- * is 5; the "7%" in a docDef.js comment is wrong).
+ * Moderate DKA = 5% dehydration (API config severity.moderate.deficitPercentage).
  */
 export default {
   section: "main",

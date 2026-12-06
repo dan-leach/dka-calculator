@@ -15,7 +15,7 @@ const c = computed(() => fill(c0, model.vars));
 </script>
 
 <template>
-  <PathwayPage :section="c.section" overlay-key="appendixBG">
+  <PathwayPage :section="c.section">
     <AppendixBody>
       <h3>{{ c.ivFluids.heading }}</h3>
       <p>{{ c.ivFluids.intro }}</p>

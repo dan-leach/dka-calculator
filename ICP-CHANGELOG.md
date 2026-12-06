@@ -4,7 +4,7 @@ Clinical content changes to the BSPED Paediatric DKA integrated care pathway (IC
 
 ## ICP v2.0 (draft, 03/12/2026) – 2026 guideline
 
-**Status: draft, awaiting clinical sign-off. One item open (hypokalaemia insulin action, ICP A1/B56).**
+**Status: draft, awaiting clinical sign-off.**
 
 Built as HTML from this repository (`src/pathway/`) instead of the Lucidchart images. It is now 18 pages (appendix 4 runs over pages 16–18), and there is a pre-filled version (from the DKA Calculator) and a blank version for manual completion.
 
@@ -39,7 +39,7 @@ Changes from v1.7, in line with the 2026 guideline:
   - the local diabetes team is alerted to every episode.
 - **Complications:**
   - cerebral oedema: hypertonic saline (2.7% or 3%) 3 mL/kg preferred, with mannitol 0.5–1 g/kg as the alternative; either may be repeated; neuroprotective measures; CT with contrast
-  - hypokalaemia: oral or NG potassium
+  - hypokalaemia: consider temporarily reducing the insulin rate, or stopping the infusion if potassium is falling rapidly; oral or NG potassium
   - hypoglycaemia: 3 mL/kg of 10% glucose
   - persisting acidosis: more causes listed, and consider increasing insulin to 0.1 Units/kg/hour.
 - **Appendices:**
@@ -66,4 +66,4 @@ Built as HTML from this repository (`src/algorithm/`). Still one page.
 
 ## ICP v1.7 (December 2025)
 
-Lucidchart/PDF version based on the 2021 guideline. Still used by the production calculator (pdfmake renderer) until v2.0 is signed off.
+Lucidchart/PDF version based on the 2021 guideline, generated with pdfmake. Removed from this branch (v3-development), which supports the 2026 guideline only; it stays live on the production site until v2.0 is deployed.

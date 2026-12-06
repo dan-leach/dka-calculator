@@ -1,7 +1,6 @@
 /**
  * Document-level context shared with every page: the view model (patient
- * demographics + calculated values), the total page count and, in the dev
- * preview only, the original Lucidchart images for overlay comparison.
+ * demographics + calculated values) and the total page count.
  */
 import { inject, provide } from "vue";
 

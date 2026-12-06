@@ -23,7 +23,7 @@ const c = computed(() => fill(c0, model.vars));
 </script>
 
 <template>
-  <PathwayPage section="main" :title="c.title" overlay-key="flowChart8">
+  <PathwayPage section="main" :title="c.title">
     <template #wires>
       <Wire :points="[[105, 38], [105, 52.8]]" />
       <Wire :points="[[105, 161], [105, 172.5], [54, 172.5], [54, 181.3]]" />

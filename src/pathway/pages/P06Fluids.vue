@@ -36,7 +36,7 @@ const ROW = { x: 13.5, w: 184.5 };
 </script>
 
 <template>
-  <PathwayPage section="main" :title="c.title" overlay-key="flowChart4">
+  <PathwayPage section="main" :title="c.title">
     <template #wires>
       <Wire :points="[[36.3, 39], [36.3, 50.8]]" />
       <Wire :points="[[49, 61], [55.5, 61]]" :arrow="false" />

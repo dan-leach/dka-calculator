@@ -16,7 +16,7 @@ import Wire from "../components/Wire.vue";
 </script>
 
 <template>
-  <PathwayPage section="main" :title="c.title" overlay-key="flowChart7">
+  <PathwayPage section="main" :title="c.title">
     <template #wires>
       <Wire :points="[[105, 37.5], [105, 49.3]]" />
       <Wire :points="[[117, 58.5], [144.3, 58.5]]" />

@@ -3,19 +3,12 @@
  * ICP v2.0 (2026 guideline). Based on ICP v1.7 ("flowChart910", lower half).
  * Do not edit without clinical sign-off.
  *
- * OPEN ITEM (ICP A1 / B56): whether to temporarily STOP or REDUCE the insulin
- * infusion when potassium falls below 3.0 mmol/L is pending the co-chairs'
- * decision. The action box prints PENDING_HYPOKALAEMIA_INSULIN until then,
- * and model/buildPathwayModel.js refuses to build a pathway in a production
- * bundle while it is present.
+ * ICP A1 / B56: insulin action in hypokalaemia matches guideline 11.2.1(i)
+ * (updated 06/12/2026).
  *
  * FLAG: unlike the other charts, flow chart 10 has no sign-off block in the
  * source. Reproduced as printed.
  */
-/** Placeholder for the undecided insulin action (ICP A1 / B56). Replace with the agreed wording. */
-export const PENDING_HYPOKALAEMIA_INSULIN =
-  "[DECISION PENDING – insulin infusion in hypokalaemia: temporarily stop or reduce? (ICP A1/B56)]";
-
 export default {
   section: "complications",
   title: "FLOW CHART 10 – HYPOKALAEMIA",
@@ -31,7 +24,8 @@ export default {
   actions: {
     ul: [
       "Use a cardiac monitor and observe frequently for T wave changes",
-      { pending: PENDING_HYPOKALAEMIA_INSULIN }, // ICP A1 / B56: OPEN
+      // ICP A1 / B56: agreed wording (06/12/2026)
+      "Consider temporarily reducing the insulin rate, or stopping the insulin infusion if the potassium is falling rapidly",
       // ICP B57: guideline 11.2.1.ii
       "Start oral or NG potassium at 2mmol/kg/day in divided doses (if not already started), if tolerated",
       "Discuss urgently with PICU as a central line is needed for K^{+} solutions >40mmol/L",

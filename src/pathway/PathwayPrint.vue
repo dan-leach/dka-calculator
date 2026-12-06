@@ -10,7 +10,7 @@
  *   <PathwayPrint ref="printer" :request="req" />
  *   await printer.value.print()
  *
- * `request` is the object built by GenerateProtocol.vue prepareWorkerData().
+ * `request` is the object built by GenerateProtocol.vue buildPathwayRequest().
  */
 import { computed, nextTick, ref } from "vue";
 import PathwayDocument from "./PathwayDocument.vue";
@@ -32,7 +32,7 @@ async function print() {
   await Promise.all(imgs.map((img) => img.decode().catch(() => {})));
 
   // The default "Save as PDF" file name follows the document title; match
-  // the legacy download name, then restore the page title afterwards.
+  // the previous download name, then restore the page title afterwards.
   const previous = document.title;
   document.title = title.value;
   const restore = () => {

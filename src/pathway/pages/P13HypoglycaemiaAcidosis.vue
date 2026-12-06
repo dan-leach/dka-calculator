@@ -22,7 +22,7 @@ const ag = c12.anionGap;
 </script>
 
 <template>
-  <PathwayPage :section="c11.section" :title="c11.title" overlay-key="flowChart1112">
+  <PathwayPage :section="c11.section" :title="c11.title">
     <template #wires>
       <Wire :points="[[105, 34.5], [105, 41.3]]" />
       <Wire :points="[[86, 49], [56.5, 49], [56.5, 60.8]]" />

@@ -6,13 +6,11 @@ import { createPatientHash } from "../assets/createPatientHash.js";
 import router from "../router";
 import { api } from "@/assets/api.js";
 import { inject } from "vue";
-import { pathwayRenderer } from "@/assets/fetchConfig.js";
 import PathwayPrint from "@/pathway/PathwayPrint.vue";
 import { buildPathwayModel } from "@/pathway/model/buildPathwayModel.js";
 const config = inject("config");
 
-const useHtmlPathway = pathwayRenderer === "html";
-/** Request for the HTML care pathway (kept in memory only; never transmitted). */
+/** Request for the care pathway (kept in memory only; never transmitted). */
 const pathwayRequest = ref(null);
 const printer = ref(null);
 /**
@@ -50,7 +48,7 @@ const generateSteps = ref({
     current: false,
   },
   build: {
-    //fetch the docDef definition
+    //build the care pathway pages in the browser
     text: "Generating individualised care pathway",
     complete: false,
     fail: "",
@@ -58,8 +56,8 @@ const generateSteps = ref({
     skip: false,
   },
   download: {
-    //return the pdfBlob and trigger download (or open the print dialogue)
-    text: useHtmlPathway ? "Opening care pathway for printing" : "Starting PDF download",
+    //open the print dialogue (print or save as PDF)
+    text: "Opening care pathway for printing",
     complete: false,
     fail: "",
     current: false,
@@ -109,21 +107,20 @@ const generate = {
       return true;
     }
 
-    // Build and download (pdfmake) or print (HTML) the care pathway
-    const build = useHtmlPathway ? generate.buildHtmlPathway : generate.startWebWorker;
-    if (!(await generate.executeStep("build", build))) return;
+    // Build the care pathway and open the print dialogue
+    if (!(await generate.executeStep("build", generate.buildPathway))) return;
     return true;
   },
 
   /**
-   * Builds the HTML care pathway in the browser and opens the print dialogue.
-   * Uses the same request object as the pdfmake worker. Nothing is sent to
-   * the server here: the calculations have already been returned.
+   * Builds the care pathway in the browser and opens the print dialogue.
+   * Nothing is sent to the server here: the calculations have already been
+   * returned.
    */
-  buildHtmlPathway: async function () {
+  buildPathway: async function () {
     pathwayRequest.value = null; // discard any previous document
     await nextTick();
-    const req = JSON.parse(JSON.stringify(generate.prepareWorkerData()));
+    const req = JSON.parse(JSON.stringify(generate.buildPathwayRequest()));
     buildPathwayModel(req); // validate first so failures show against this step
     pathwayRequest.value = req;
     await nextTick();
@@ -179,7 +176,6 @@ const generate = {
     payload.ketones = payload.ketones ? parseFloat(payload.ketones) : undefined;
     payload.weight = parseFloat(payload.weight);
     payload.shockPresent = payload.shockPresent == "true";
-    payload.insulinRate = parseFloat(payload.insulinRate);
     payload.preExistingDiabetes = payload.preExistingDiabetes == "true";
 
     if (data.value.inputs.patientNHS.val && data.value.inputs.patientDOB.val) {
@@ -191,8 +187,8 @@ const generate = {
     if (!payload.patientPostcode) delete payload.patientPostcode;
 
     // Remove patient-identifiable fields from the payload before it is
-    // transmitted to the server. These fields are used only for local PDF
-    // generation and must not leave the device. The NHS number and date of
+    // transmitted to the server. These fields are used only to build the
+    // care pathway in the browser and must not leave the device. The NHS number and date of
     // birth are used above solely to derive the pseudonymous patient hash and
     // are then deleted here. patientPostcode is already conditionally removed
     // above. "other" is a free-text field not needed server-side.
@@ -209,15 +205,10 @@ const generate = {
 
     payload.patientAge = data.value.inputs.patientDOB.patientAge.val;
     payload.weightLimitOverride = data.value.inputs.weight.limit.override;
-    payload.use2SD = data.value.inputs.weight.limit.use2SD;
     payload.appVersion = {
       client: config.value.client.version,
       icp: config.value.icp.version,
     };
-    // Which calculation set the API should apply: the HTML care pathway
-    // (ICP v2.0) is written for the 2026 guideline; the legacy pdfmake ICP
-    // (v1.7) for 2021. See docs/2026-guideline-implementation.md.
-    payload.guidelineVersion = useHtmlPathway ? "2026" : "2021";
     payload.clientDatetime = new Date();
     payload.clientUseragent = navigator.userAgent;
 
@@ -225,93 +216,12 @@ const generate = {
   },
 
   /**
-   * Starts the web worker to generate the PDF blob.
-   * @returns {Promise<void>} A promise that resolves when the worker responds.
+   * The request the care pathway is built from (model/buildPathwayModel.js):
+   * the inputs (including patient demographics, which stay in the browser),
+   * the calculations returned by the API, the audit ID and the config.
+   * @returns {Object}
    */
-  startWebWorker: async function () {
-    console.log("main: starting webWorker.js...");
-    try {
-      const myWorker = new Worker(
-        new URL("@/assets/webWorker.js", import.meta.url),
-        { type: "module" }
-      );
-
-      // Wait for the worker to signal it's ready
-      await new Promise((resolve, reject) => {
-        myWorker.onmessage = (res) => {
-          if (res.data.type === "ready") {
-            console.log("main: webWorker.js is ready.");
-            resolve();
-          } else {
-            reject(
-              new Error("Unexpected message from worker during initialization.")
-            );
-          }
-        };
-
-        myWorker.onerror = (error) => {
-          console.error(
-            "main: worker encountered an error during initialization:",
-            error
-          );
-          reject(
-            `Error encountered while initialising thread to generate protocol PDF: ${error.message}`
-          );
-        };
-      });
-
-      //prepare the data to send to the worker
-      const workerData = JSON.parse(
-        JSON.stringify(generate.prepareWorkerData())
-      );
-
-      //send the prepared data to the worker and await a response
-      const response = await new Promise((resolve, reject) => {
-        myWorker.onmessage = (res) => {
-          console.log("main: response received from webWorker.js:", res);
-          if (res.data.stack) {
-            reject(
-              `Error encountered by thread generating protocol PDF: ${res.data.toString()}`
-            );
-          } else if (res.data.complete) {
-            //pdfBlob has been returned so trigger the download
-            resolve(res);
-          } else if (res.data.docDef) {
-            //docDef definition has been generated, now pdfBlob being generated
-            generateSteps.value.build.complete = true;
-            generateSteps.value.build.current = false;
-            generateSteps.value.download.current = true;
-          } else {
-            reject(
-              `Unexpected message event from webWorker: ${res.data.toString()}`
-            );
-          }
-        };
-
-        myWorker.onerror = (error) => {
-          console.error("main: worker encountered an error:", error);
-          reject(
-            `Error encountered by thread generating protocol PDF: ${error.message}`
-          );
-        };
-
-        myWorker.postMessage(workerData);
-        console.log("main: request sent to webWorker.js...");
-      });
-
-      //trigger the download of the pdf
-      generate.handleWorkerResponse(response);
-    } catch (error) {
-      console.error("main: failed to start webWorker.js:", error);
-      throw error;
-    }
-  },
-
-  /**
-   * Prepares the data to be sent to the web worker.
-   * @returns {Object} The data to be sent.
-   */
-  prepareWorkerData: function () {
+  buildPathwayRequest: function () {
     const inputs = data.value.inputs;
     return {
       patientName: inputs.patientName.val,
@@ -335,7 +245,6 @@ const generate = {
       insulinDeliveryMethod: inputs.insulinDeliveryMethod.val,
       preventableFactors: inputs.preventableFactors.val,
       patientSex: inputs.patientSex.val,
-      insulinRate: inputs.insulinRate.val,
       protocolStartDatetime: inputs.protocolStartDatetime.val,
       calculations: data.value.calculations,
       auditID: data.value.auditID,
@@ -343,22 +252,43 @@ const generate = {
     };
   },
 
-  /**
-   * Handles the response from the web worker, triggering the PDF download.
-   * @param {MessageEvent} res - The message event from the web worker.
-   */
-  handleWorkerResponse: function (res) {
-    console.log("main: response received from webWorker.js...");
-    const anchor = document.createElement("a");
-    document.body.appendChild(anchor);
-    anchor.href = window.URL.createObjectURL(res.data.pdfBlob);
-    anchor.download = `DKA Protocol for ${data.value.inputs.patientName.val}.pdf`;
-    anchor.click();
-    console.log("main: pdf download triggered...");
-    generateSteps.value.download.complete = true;
-    generateSteps.value.download.current = false;
-  },
 };
+
+/**
+ * Calculations listed under "Show working" (2026 calculation set; see
+ * docs/2026-guideline-implementation.md). `path` locates the item in
+ * data.calculations; `output` formats its value.
+ */
+const fixedUnit = (dp, unit) => (c) => `${c.val.toFixed(dp)}${unit}`;
+const workingItems = [
+  { title: "Weight used for calculations", path: "weight", output: (c) => `${c.used.toFixed(2)}kg` },
+  { title: "Severity", path: "severity", output: (c) => c.val },
+  { title: "Shock bolus volume", path: "shockBolusVolume", output: fixedUnit(0, "mL") },
+  { title: "Initial fluids volume", path: "initialFluidsVolume", output: fixedUnit(0, "mL") },
+  { title: "Deficit percentage", path: "deficit.percentage", output: (c) => `${c.val}%` },
+  { title: "Deficit volume", path: "deficit.volume", output: fixedUnit(0, "mL") },
+  { title: "Deficit volume less initial fluids", path: "deficit.volumeLessInitialFluids", output: fixedUnit(0, "mL") },
+  { title: "Deficit replacement rate", path: "deficit.rate", output: fixedUnit(1, "mL/hour") },
+  { title: "Daily maintenance volume", path: "maintenance.volume", output: fixedUnit(0, "mL") },
+  { title: "Maintenance rate", path: "maintenance.rate", output: fixedUnit(1, "mL/hour") },
+  { title: "Starting fluid rate", path: "startingFluidRate", output: fixedUnit(1, "mL/hour") },
+  {
+    title: "Insulin rate",
+    path: "insulinRate",
+    output: fixedUnit(2, " Units/hour"),
+    note: "Insulin should NOT be started immediately. Wait 1-2 hours after starting IV fluid therapy.",
+  },
+  { title: "Glucose bolus volume", path: "glucoseBolusVolume", output: fixedUnit(0, "mL") },
+  { title: "HHS bolus volume", path: "hhsBolusVolume", output: fixedUnit(0, "mL") },
+  { title: "Hypertonic saline volume", path: "hypertonicSalineVolume", output: fixedUnit(0, "mL") },
+  { title: "Mannitol dose", path: "mannitolDose", output: (c) => `${c.min.toFixed(1)}-${c.max.toFixed(1)}g` },
+  {
+    title: "Fluid rate after cerebral oedema treatment",
+    path: "cerebralOedemaFluidRate",
+    output: fixedUnit(1, "mL/hour"),
+  },
+];
+const calcAt = (path) => path.split(".").reduce((o, k) => o?.[k], data.value.calculations);
 
 // Reactive variable to control button text
 let showWorkingBtnText = ref("Show working");
@@ -438,393 +368,40 @@ useFormGuard(
 
         <div class="collapse my-2" id="showWorking">
           <div v-if="step.complete">
-            <!--bolus volume-->
-            <div class="card mb-4">
-              <div class="card-header">Bolus volumes</div>
-              <div class="card-body">
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Formula</span>
-                    <span v-html="data.calculations.bolusVolume.formula"></span>
+            <template v-for="item in workingItems" :key="item.path">
+              <div v-if="calcAt(item.path)" class="card mb-4">
+                <div class="card-header">{{ item.title }}</div>
+                <div class="card-body">
+                  <div v-if="calcAt(item.path).formula" class="mb-2">
+                    <div class="card p-2">
+                      <span class="text-muted m-0">Formula</span>
+                      <span v-html="calcAt(item.path).formula"></span>
+                    </div>
                   </div>
-                </div>
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Limit</span>
-                    <span v-html="data.calculations.bolusVolume.limit"></span>
-                    <small>Based on weight of 75kg</small>
+                  <div v-if="calcAt(item.path).limit" class="mb-2">
+                    <div class="card p-2">
+                      <span class="text-muted m-0">Limit</span>
+                      <span v-html="calcAt(item.path).limit"></span>
+                    </div>
                   </div>
-                </div>
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Working</span>
-                    <span v-html="data.calculations.bolusVolume.working"></span>
+                  <div v-if="calcAt(item.path).working" class="mb-2">
+                    <div class="card p-2">
+                      <span class="text-muted m-0">Working</span>
+                      <span v-html="calcAt(item.path).working"></span>
+                    </div>
                   </div>
-                </div>
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Output</span>
-                    {{ data.calculations.bolusVolume.val.toFixed(0) }}mL
+                  <div class="mb-2">
+                    <div class="card p-2">
+                      <span class="text-muted m-0">Output</span>
+                      {{ item.output(calcAt(item.path)) }}
+                    </div>
                   </div>
-                </div>
-              </div>
-            </div>
-            <!--severity-->
-            <div class="card mb-4">
-              <div class="card-header">Severity</div>
-              <div class="card-body">
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Formula</span>
-                    <span v-html="data.calculations.severity.formula"></span>
-                  </div>
-                </div>
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Working</span>
-                    <span v-html="data.calculations.severity.working"></span>
-                  </div>
-                </div>
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Output</span>
-                    {{ data.calculations.severity.val }}
+                  <div v-if="item.note" class="mb-2">
+                    <div class="card border-warning p-2">Note: {{ item.note }}</div>
                   </div>
                 </div>
               </div>
-            </div>
-            <!--deficit percentage-->
-            <div class="card mb-4">
-              <div class="card-header">Deficit percentage</div>
-              <div class="card-body">
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Formula</span>
-                    <span
-                      v-html="data.calculations.deficit.percentage.formula"
-                    ></span>
-                  </div>
-                </div>
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Working</span>
-                    <span
-                      v-html="data.calculations.deficit.percentage.working"
-                    ></span>
-                  </div>
-                </div>
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Output</span>
-                    {{ data.calculations.deficit.percentage.val }}%
-                  </div>
-                </div>
-              </div>
-            </div>
-            <!--deficit volume-->
-            <div class="card mb-4">
-              <div class="card-header">Deficit volume</div>
-              <div class="card-body">
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Formula</span>
-                    <span
-                      v-html="data.calculations.deficit.volume.formula"
-                    ></span>
-                  </div>
-                </div>
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Limit</span>
-                    <span
-                      v-html="data.calculations.deficit.volume.limit"
-                    ></span>
-                    <small>Based on weight of 75kg</small>
-                  </div>
-                </div>
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Working</span>
-                    <span
-                      v-html="data.calculations.deficit.volume.working"
-                    ></span>
-                  </div>
-                </div>
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Output</span>
-                    {{ data.calculations.deficit.volume.val.toFixed(0) }}mL
-                  </div>
-                </div>
-              </div>
-            </div>
-            <!--deficit volume less bolus-->
-            <div class="card mb-4">
-              <div class="card-header">Deficit volume less bolus</div>
-              <div class="card-body">
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Formula</span>
-                    <span
-                      v-html="data.calculations.deficit.volumeLessBolus.formula"
-                    ></span>
-                  </div>
-                </div>
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Working</span>
-                    <span
-                      v-html="data.calculations.deficit.volumeLessBolus.working"
-                    ></span>
-                  </div>
-                </div>
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Output</span>
-                    {{
-                      data.calculations.deficit.volumeLessBolus.val.toFixed(0)
-                    }}mL
-                  </div>
-                </div>
-              </div>
-            </div>
-            <!--deficit rate-->
-            <div class="card mb-4">
-              <div class="card-header">Deficit replacement rate</div>
-              <div class="card-body">
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Formula</span>
-                    <span
-                      v-html="data.calculations.deficit.rate.formula"
-                    ></span>
-                  </div>
-                </div>
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Working</span>
-                    <span
-                      v-html="data.calculations.deficit.rate.working"
-                    ></span>
-                  </div>
-                </div>
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Output</span>
-                    {{ data.calculations.deficit.rate.val.toFixed(1) }}mL/hour
-                  </div>
-                </div>
-              </div>
-            </div>
-            <!--maintenance volume-->
-            <div class="card mb-4">
-              <div class="card-header">Daily maintenance volume</div>
-              <div class="card-body">
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Formula</span>
-                    <span
-                      v-html="data.calculations.maintenance.volume.formula"
-                    ></span>
-                  </div>
-                </div>
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Limit</span>
-                    <span
-                      v-html="data.calculations.maintenance.volume.limit"
-                    ></span>
-                    <small>Based on weight of 75kg</small>
-                  </div>
-                </div>
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Working</span>
-                    <span
-                      v-html="data.calculations.maintenance.volume.working"
-                    ></span>
-                  </div>
-                </div>
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Output</span>
-                    {{ data.calculations.maintenance.volume.val.toFixed(0) }}mL
-                  </div>
-                </div>
-              </div>
-            </div>
-            <!--maintenance rate-->
-            <div class="card mb-4">
-              <div class="card-header">Daily maintenance rate</div>
-              <div class="card-body">
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Formula</span>
-                    <span
-                      v-html="data.calculations.maintenance.rate.formula"
-                    ></span>
-                  </div>
-                </div>
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Working</span>
-                    <span
-                      v-html="data.calculations.maintenance.rate.working"
-                    ></span>
-                  </div>
-                </div>
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Output</span>
-                    {{
-                      data.calculations.maintenance.rate.val.toFixed(1)
-                    }}mL/hour
-                  </div>
-                </div>
-              </div>
-            </div>
-            <!--starting fluid rate-->
-            <div class="card mb-4">
-              <div class="card-header">Starting fluid rate</div>
-              <div class="card-body">
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Formula</span>
-                    <span
-                      v-html="data.calculations.startingFluidRate.formula"
-                    ></span>
-                  </div>
-                </div>
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Working</span>
-                    <span
-                      v-html="data.calculations.startingFluidRate.working"
-                    ></span>
-                  </div>
-                </div>
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Output</span>
-                    {{
-                      data.calculations.startingFluidRate.val.toFixed(1)
-                    }}mL/hour
-                  </div>
-                </div>
-              </div>
-            </div>
-            <!--insulin rate-->
-            <div class="card mb-4">
-              <div class="card-header">Insulin rate</div>
-              <div class="card-body">
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Formula</span>
-                    <span v-html="data.calculations.insulinRate.formula"></span>
-                  </div>
-                </div>
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Limit</span>
-                    <span v-html="data.calculations.insulinRate.limit"></span>
-                    <small>Based on weight of 75kg</small>
-                  </div>
-                </div>
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Working</span>
-                    <span v-html="data.calculations.insulinRate.working"></span>
-                  </div>
-                </div>
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Output</span>
-                    {{ data.calculations.insulinRate.val.toFixed(2) }}
-                    Units/hour
-                  </div>
-                </div>
-                <div class="mb-2">
-                  <div class="card border-warning p-2">
-                    Note: Insulin should NOT be started immediately. Wait 1-2
-                    hours after starting IV fluid therapy.
-                  </div>
-                </div>
-              </div>
-            </div>
-            <!--glucose bolus volume-->
-            <div class="card mb-4">
-              <div class="card-header">Glucose bolus volume</div>
-              <div class="card-body">
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Formula</span>
-                    <span
-                      v-html="data.calculations.glucoseBolusVolume.formula"
-                    ></span>
-                  </div>
-                </div>
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Limit</span>
-                    <span
-                      v-html="data.calculations.glucoseBolusVolume.limit"
-                    ></span>
-                    <small>Based on weight of 75kg</small>
-                  </div>
-                </div>
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Working</span>
-                    <span
-                      v-html="data.calculations.glucoseBolusVolume.working"
-                    ></span>
-                  </div>
-                </div>
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Output</span>
-                    {{ data.calculations.glucoseBolusVolume.val.toFixed(0) }}mL
-                  </div>
-                </div>
-              </div>
-            </div>
-            <!--hhs bolus volume-->
-            <div class="card mb-4">
-              <div class="card-header">HHS bolus volume</div>
-              <div class="card-body">
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Formula</span>
-                    <span
-                      v-html="data.calculations.hhsBolusVolume.formula"
-                    ></span>
-                  </div>
-                </div>
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Limit</span>
-                    <span
-                      v-html="data.calculations.hhsBolusVolume.limit"
-                    ></span>
-                    <small>Based on weight of 75kg</small>
-                  </div>
-                </div>
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Working</span>
-                    <span
-                      v-html="data.calculations.hhsBolusVolume.working"
-                    ></span>
-                  </div>
-                </div>
-                <div class="mb-2">
-                  <div class="card p-2">
-                    <span class="text-muted m-0">Output</span>
-                    {{ data.calculations.hhsBolusVolume.val.toFixed(0) }}mL
-                  </div>
-                </div>
-              </div>
-            </div>
+            </template>
             <div class="card border-warning mb-3">
               <div class="card-body">
                 <p class="card-text">
@@ -854,7 +431,7 @@ useFormGuard(
     <div v-if="generateSteps.download.complete">
       <!--reprint the same care pathway (no new calculation or audit record)-->
       <button
-        v-if="useHtmlPathway && pathwayRequest"
+        v-if="pathwayRequest"
         type="button"
         @click="printer.print()"
         class="btn btn-primary mb-2 me-2"

@@ -6,11 +6,10 @@
  * Query parameters:
  *   fixture=a|b|c which synthetic case to render (default a)
  *   blank=1       the blank ICP (no patient data or calculated values)
- *   overlay=1     draw the original Lucidchart images over each page
  *   page=3,4      render only these pages
  *   watermark=1   show the development watermark
  */
-import { computed, ref, onMounted } from "vue";
+import { computed, onMounted } from "vue";
 import { useRoute } from "vue-router";
 import PathwayDocument from "../PathwayDocument.vue";
 import { buildPathwayModel, buildBlankPathwayModel } from "../model/buildPathwayModel.js";
@@ -28,7 +27,6 @@ const only = computed(() =>
     .map(Number)
     .filter(Boolean),
 );
-const overlays = ref(null);
 
 /**
  * Flags any box whose text spills outside its border (e.g. after a wording
@@ -91,17 +89,13 @@ function checkOverflow() {
 onMounted(async () => {
   await document.fonts?.ready;
   setTimeout(checkOverflow, 300);
-  if (route.query.overlay === "1") {
-    const { imageStore } = await import("@/assets/imageStore.js");
-    overlays.value = imageStore;
-  }
 });
 </script>
 
 <template>
   <Teleport to="body">
     <div class="pathway-print-root pathway-preview" :class="{ flush: route.query.flush === '1' }">
-      <PathwayDocument :model="model" :overlays="overlays" :only="only" />
+      <PathwayDocument :model="model" :only="only" />
     </div>
   </Teleport>
 </template>

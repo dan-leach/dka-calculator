@@ -10,16 +10,14 @@
  *                                 data and no calculated values.
  *
  * Calculated values come from the API's 2026 calculation set
- * (`calculations.guidelineVersion === "2026"`, see docs/2026-guideline-
- * implementation.md for the response contract). The legacy pdfmake renderer
- * (docDef.js) stays on ICP v1.7 and the 2021 calculation set.
+ * (`calculations.guidelineVersion === "2026"`; response contract in
+ * docs/2026-guideline-implementation.md).
  *
  * This runs entirely in the browser. Patient demographics are never sent to
  * the server; the calculated values arrive from the API without them.
  */
 import { buildAuditQrUrl } from "@/assets/auditQrUrl.js";
 import calculated from "../content/calculated.js";
-import hypokalaemia from "../content/fc10-hypokalaemia.js";
 import { fill } from "../lib/fill.js";
 
 const DEFAULT_CLIENT_URL = "https://dka-calculator.co.uk";
@@ -32,9 +30,9 @@ export const GUIDELINE_VERSION = "2026";
 export const SERIAL_REVIEW_HOURS = [0, 2, 6, 10, 14, 18, 22, 26, 30, 34, 38, 42];
 
 const pad = (n) => String(n).padStart(2, "0");
-/** UK date dd/mm/yyyy (local time, as docDef.js). */
+/** UK date dd/mm/yyyy (local time). */
 export const ukDate = (d) => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
-/** 24-hour time hh:mm (local time, as docDef.js). */
+/** 24-hour time hh:mm (local time). */
 export const ukTime = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
 /**
@@ -60,14 +58,20 @@ const monthYear = (iso) =>
   new Date(`${iso}T12:00:00`).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
 const noCap = { capped: false, message: "" };
 
+/** Every clinical content file, for the pending-item check below. */
+const contentModules = import.meta.glob("../content/*.js", { eager: true });
+
 /**
- * Safety net: an undecided clinical item ({ pending } in a content file) must
- * never be printed for clinical use. Allowed in development builds only.
+ * Safety net: an undecided clinical item ({ pending } in a content file, see
+ * lib/richText.js) must never be printed for clinical use. Allowed in
+ * development builds only.
  */
 function assertNoPendingContent() {
   if (!import.meta.env.PROD) return;
-  if (JSON.stringify(hypokalaemia).includes('"pending"')) {
-    throw new Error("The care pathway contains an undecided clinical item (flow chart 10) and cannot be printed.");
+  for (const [file, mod] of Object.entries(contentModules)) {
+    if (JSON.stringify(mod.default ?? {}).includes('"pending"')) {
+      throw new Error(`The care pathway contains an undecided clinical item (${file}) and cannot be printed.`);
+    }
   }
 }
 
@@ -108,8 +112,8 @@ export function buildPathwayModel(req, now = new Date()) {
   if (!calc || !config) throw new Error("Calculations and config are required to build the care pathway.");
   if (calc.guidelineVersion !== GUIDELINE_VERSION) {
     throw new Error(
-      `The care pathway needs the ${GUIDELINE_VERSION} guideline calculations; the API returned ` +
-        `${calc.guidelineVersion ? `the ${calc.guidelineVersion} set` : "the 2021 set"}.`,
+      `The care pathway needs the ${GUIDELINE_VERSION} guideline calculations, but the API returned ` +
+        `${calc.guidelineVersion ? `the ${calc.guidelineVersion} set` : "an older calculation format"}. The API needs updating.`,
     );
   }
 
@@ -201,6 +205,8 @@ export function buildPathwayModel(req, now = new Date()) {
       hypertonicSaline: fixed(calc.hypertonicSalineVolume.val),
       mannitolMin: fixed(calc.mannitolDose.min, 1),
       mannitolMax: fixed(calc.mannitolDose.max, 1),
+      /** After cerebral oedema treatment: 50% maintenance + deficit over 72 hours. */
+      cerebralOedemaRate: fixed(calc.cerebralOedemaFluidRate.val, 1),
     },
 
     /** Limits applied to calculated values: red asterisk + message. */
@@ -212,7 +218,7 @@ export function buildPathwayModel(req, now = new Date()) {
       }),
     },
 
-    /** Serial data sheet timestamps (local time; setHours handles BST changes as docDef.js). */
+    /** Serial data sheet timestamps (local time; setHours handles BST changes). */
     serial: SERIAL_REVIEW_HOURS.map((h) => {
       const d = new Date(req.protocolStartDatetime);
       d.setHours(d.getHours() + h);
@@ -235,7 +241,7 @@ export function buildBlankPathwayModel(config) {
       "weight", "weightUsed", "shockBolus", "initialFluids", "deficitPercent", "deficitVolume",
       "initialFluidsToSubtract", "deficitLessInitialFluids", "deficitRate", "maintenanceVolume",
       "maintenanceRate", "startingFluidRate", "insulinPerKg", "insulinRate", "glucoseBolus", "hhsBolus",
-      "hypertonicSaline", "mannitolMin", "mannitolMax",
+      "hypertonicSaline", "mannitolMin", "mannitolMax", "cerebralOedemaRate",
     ].map((k) => [k, null]),
   );
   return {
@@ -246,8 +252,8 @@ export function buildBlankPathwayModel(config) {
     links,
     vars,
     patient: { name: "", dob: "", idLine: "Hospital / NHS number:" },
-    /** Generic link: /audit opens "Provide audit data for a DKA episode". */
-    audit: { id: "", qrUrl: `${links.client}/audit` },
+    /** Generic link: creates a retrospective episode (no audit ID yet). */
+    audit: { id: "", qrUrl: `${links.client}/create-retrospective-episode` },
     protocolStart: { time: "", date: "" },
     generated: "",
     inputsCheck: null,

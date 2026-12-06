@@ -17,7 +17,7 @@ const n = computed(() => c.value.notes);
 </script>
 
 <template>
-  <PathwayPage :section="c.section" overlay-key="appendixBG">
+  <PathwayPage :section="c.section">
     <AppendixBody>
       <p>{{ n.chloride.formulaIntro }}</p>
       <div class="formula-row"><Formula :tokens="formulae.baseExcessChloride" /></div>
