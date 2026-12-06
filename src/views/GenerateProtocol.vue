@@ -56,8 +56,8 @@ const generateSteps = ref({
     skip: false,
   },
   download: {
-    //open the print dialogue (print or save as PDF)
-    text: "Opening care pathway for printing",
+    //show the care pathway on the page (printed with the Print button)
+    text: "Displaying care pathway",
     complete: false,
     fail: "",
     current: false,
@@ -113,9 +113,9 @@ const generate = {
   },
 
   /**
-   * Builds the care pathway in the browser and opens the print dialogue.
-   * Nothing is sent to the server here: the calculations have already been
-   * returned.
+   * Builds the care pathway in the browser and shows it on the page. The
+   * clinician prints it (or saves it as PDF) with the Print button. Nothing
+   * is sent to the server here: the calculations have already been returned.
    */
   buildPathway: async function () {
     pathwayRequest.value = null; // discard any previous document
@@ -127,7 +127,7 @@ const generate = {
     generateSteps.value.build.complete = true;
     generateSteps.value.build.current = false;
     generateSteps.value.download.current = true;
-    await printer.value.print();
+    await nextTick(); // the pathway is now rendered below the steps
     generateSteps.value.download.complete = true;
     generateSteps.value.download.current = false;
   },
@@ -427,9 +427,11 @@ useFormGuard(
         </button>
       </div>
     </div>
-    <PathwayPrint v-if="pathwayRequest" ref="printer" :request="pathwayRequest" />
     <div v-if="generateSteps.download.complete">
-      <!--reprint the same care pathway (no new calculation or audit record)-->
+      <p v-if="pathwayRequest" class="mx-1">
+        Check the care pathway below, then print it or save it as a PDF.
+      </p>
+      <!--print the care pathway shown below (no new calculation or audit record)-->
       <button
         v-if="pathwayRequest"
         type="button"
@@ -470,6 +472,21 @@ useFormGuard(
       class="btn btn-secondary"
     >
       Back to form
+    </button>
+  </div>
+  <!--the generated care pathway, shown for checking before printing-->
+  <PathwayPrint
+    v-if="pathwayRequest"
+    ref="printer"
+    :request="pathwayRequest"
+    on-screen
+  />
+  <div
+    v-if="pathwayRequest && generateSteps.download.complete"
+    class="container mb-5 text-center"
+  >
+    <button type="button" @click="printer.print()" class="btn btn-primary">
+      Print / save care pathway as PDF
     </button>
   </div>
 </template>

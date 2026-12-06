@@ -1,13 +1,15 @@
 <script setup>
 /**
- * Renders the care pathway off-screen and prints it with the browser's print
- * dialogue (print, or "Save as PDF").
+ * Renders the care pathway and prints it with the browser's print dialogue
+ * (print, or "Save as PDF") when print() is called.
  *
- * The document is teleported to <body>: it is hidden on screen and is the
- * only thing printed. Everything happens in the browser; demographics are
- * never sent anywhere.
+ * A print-only copy is teleported to <body>: it is hidden on screen and is
+ * the only thing printed. With `on-screen`, the same document (same model,
+ * so identical content) is also shown where the component is placed, for
+ * the clinician to look through before printing. Everything happens in the
+ * browser; demographics are never sent anywhere.
  *
- *   <PathwayPrint ref="printer" :request="req" />
+ *   <PathwayPrint ref="printer" :request="req" on-screen />
  *   await printer.value.print()
  *
  * `request` is the object built by GenerateProtocol.vue buildPathwayRequest().
@@ -16,7 +18,11 @@ import { computed, nextTick, ref } from "vue";
 import PathwayDocument from "./PathwayDocument.vue";
 import { buildPathwayModel } from "./model/buildPathwayModel.js";
 
-const props = defineProps({ request: { type: Object, required: true } });
+const props = defineProps({
+  request: { type: Object, required: true },
+  /** Also show the pathway on the page (not only in the print-only copy). */
+  onScreen: { type: Boolean, default: false },
+});
 
 // Built once, so the "Generated" time does not change between reprints.
 // Throws (to the caller) if the calculations are incomplete.
@@ -47,9 +53,25 @@ defineExpose({ print });
 </script>
 
 <template>
+  <div v-if="onScreen" class="pathway-screen">
+    <PathwayDocument :model="model" />
+  </div>
   <Teleport to="body">
     <div ref="root" class="pathway-print-root pathway-print-only">
       <PathwayDocument :model="model" />
     </div>
   </Teleport>
 </template>
+
+<style scoped>
+/* On-screen copy: A4 pages one under another, scrollable sideways on
+   narrow screens. Printing uses the teleported copy only (pathway.css). */
+.pathway-screen {
+  overflow-x: auto;
+  padding: 2mm 0 8mm;
+}
+.pathway-screen :deep(.pw-page) {
+  margin: 0 auto 6mm;
+  box-shadow: 0 0 0 1px #ccc, 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+</style>

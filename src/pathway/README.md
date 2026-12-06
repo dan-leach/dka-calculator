@@ -37,7 +37,7 @@ pages/               LAYOUT – one file per printed page; positions only
 pages/index.js       page order = printed page numbers
 model/buildPathwayModel.js   request → formatted values; buildBlankPathwayModel for the blank ICP
 PathwayDocument.vue  all pages, in order
-PathwayPrint.vue     hidden print-only document + print()
+PathwayPrint.vue     on-screen copy (on-screen) + print-only copy + print()
 dev/                 preview route and synthetic fixtures (dev builds only)
 ```
 
@@ -82,6 +82,13 @@ Fixtures (`dev/fixtures.js`) are synthetic: "TEST PATIENT", NHS numbers from
 the 999 test range, invented values. Never add real patient data.
 
 ## Printing
+
+- After generation, `GenerateProtocol.vue` shows the pathway on the page
+  (`<PathwayPrint on-screen>`) so the clinician can look through it. The
+  print dialogue opens only from the "Print / save care pathway as PDF"
+  buttons (above and below the pathway). Printing uses a separate
+  print-only copy built from the same model, so the printout matches the
+  screen; reprinting makes no new calculation or audit record.
 
 - Every page prints edge to edge on A4 portrait (`@page { margin: 0 }`).
   Colours are forced with `print-color-adjust: exact`.
