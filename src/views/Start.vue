@@ -85,6 +85,12 @@ onMounted(async () => {
       you provide for your patient.
     </p>
     <p class="mx-1">
+      <font-awesome-icon :icon="['fas', 'book-open']" class="me-1" />
+      New to the calculator, or need a reminder? Read the
+      <router-link to="/user-guide">user guide</router-link> on generating a
+      care pathway and providing audit data.
+    </p>
+    <p class="mx-1">
       If you encounter problems using this tool, a backup version of the care
       pathway (without pre-filled calculations) can be downloaded
       <a href="/DKA-ICP-v2.0.pdf" target="_blank">here</a>. The one-page
@@ -232,7 +238,7 @@ onMounted(async () => {
             class="btn btn-secondary my-2"
             @click="$router.push('/sodium-osmo')"
           >
-            Calcuate
+            Calculate
           </button>
         </div>
       </div>

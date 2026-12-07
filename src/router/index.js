@@ -16,6 +16,7 @@
  *   /sodium-osmo               Form 6  — sodium / osmolality calculator
  *   /privacy-policy            Privacy policy (fetches config independently)
  *   /overview-algorithm        One-page overview algorithm (view and print)
+ *   /user-guide/:section       User guide, one section at a time
  *
  * Retrospective audit flow:
  *   /form-retrospective-start  Form 8/9 — lookup or create a retrospective record
@@ -75,6 +76,11 @@ const router = createRouter({
       path: "/generate-protocol",
       name: "generate-protocol",
       component: () => import("../views/GenerateProtocol.vue"),
+    },
+    {
+      path: "/user-guide/:section?",
+      name: "user-guide",
+      component: () => import("../views/UserGuide.vue"),
     },
     {
       path: "/overview-algorithm",

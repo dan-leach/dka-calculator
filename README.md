@@ -94,6 +94,7 @@ src/
   router/
     index.js        # Route definitions and form-index mapping
   views/            # One Vue SPA view per route
+  userGuide/        # User guide sections (shown at /user-guide; list in sections.js)
   pathway/          # Care pathway (ICP v2.0): see src/pathway/README.md
   algorithm/        # One-page overview algorithm (Version 3)
 public/
