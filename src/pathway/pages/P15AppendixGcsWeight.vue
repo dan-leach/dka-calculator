@@ -1,5 +1,6 @@
 <script setup>
 /** Page 15 – Appendix 1 (Glasgow coma scale) and appendix 2 (estimated weight). Wording: content/appendices.js. */
+import RichText from "../components/RichText.vue";
 import { computed } from "vue";
 import c0 from "../content/appendices.js";
 import { fill } from "../lib/fill.js";
@@ -36,8 +37,8 @@ const w = computed(() => c.value.weights);
           </tr>
         </tbody>
       </table>
-      <p v-for="p in g.notes" :key="p" class="note">{{ p }}</p>
-      <p class="source small">{{ g.source }}</p>
+      <p v-for="p in g.notes" :key="p" class="note"><RichText inline :content="p" /></p>
+      <p class="source small"><RichText inline :content="g.source" /></p>
 
       <!-- ICP C2: APLS 7th edition guide weights -->
       <h3>{{ w.heading }}</h3>
@@ -53,8 +54,8 @@ const w = computed(() => c.value.weights);
           </tr>
         </tbody>
       </table>
-      <p class="source">{{ w.source }}</p>
-      <p class="plus3sd">{{ w.plus3SD }}</p>
+      <p class="source"><RichText inline :content="w.source" /></p>
+      <p class="plus3sd"><RichText inline :content="w.plus3SD" /></p>
     </AppendixBody>
   </PathwayPage>
 </template>

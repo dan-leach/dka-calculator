@@ -65,7 +65,7 @@ const label = (h) => (h === 0 ? "0" : `+${h}`);
 
     <Callout :at="[9, 184.5, 282.5, 19]" size="xs">
       <div class="foot">
-        <p class="note">{{ c.footnote }}</p>
+        <p class="note"><RichText inline :content="c.footnote" /></p>
         <div class="calc">
           <Formula :tokens="formulae.correctedSodium" class="formula" />
           <RichText :content="c.calculatorLink" class="link" />

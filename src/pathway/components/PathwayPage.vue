@@ -35,7 +35,11 @@ const h = computed(() => (props.landscape ? 210 : 297));
 </script>
 
 <template>
-  <section class="pw-page" :data-page="pageNumber">
+  <section
+    class="pw-page"
+    :data-page="pageNumber"
+    :id="ctx.idPrefix ? `${ctx.idPrefix}-page-${pageNumber}` : undefined"
+  >
     <div
       class="pw-sheet"
       :class="[`pw-section-${section}`, { 'pw-landscape': landscape }]"

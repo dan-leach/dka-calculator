@@ -24,12 +24,14 @@ const { model } = usePathway();
     <div class="hdr-row">
       <span class="l">Date of birth: {{ model.patient.dob }}</span>
       <span class="c" />
-      <span class="r">Audit ID: {{ model.audit.id }}</span>
+      <span class="r">{{ model.blank ? "" : `Audit ID: ${model.audit.id}` }}</span>
     </div>
     <div class="hdr-row">
       <span class="l">{{ model.patient.idLine }}</span>
       <span class="c" />
-      <span class="r">Protocol start: {{ model.protocolStart.time }} {{ model.protocolStart.date }}</span>
+      <span class="r">{{
+        model.blank ? "" : `Protocol start: ${model.protocolStart.time} ${model.protocolStart.date}`
+      }}</span>
     </div>
   </div>
 </template>

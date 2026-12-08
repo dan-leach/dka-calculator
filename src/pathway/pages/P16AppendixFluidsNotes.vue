@@ -18,7 +18,7 @@ const c = computed(() => fill(c0, model.vars));
   <PathwayPage :section="c.section">
     <AppendixBody>
       <h3>{{ c.ivFluids.heading }}</h3>
-      <p>{{ c.ivFluids.intro }}</p>
+      <p><RichText inline :content="c.ivFluids.intro" /></p>
       <div class="gap" />
       <template v-for="r in c.ivFluids.recipes" :key="r.name">
         <h4 class="centre">{{ r.name }}</h4>
@@ -27,22 +27,22 @@ const c = computed(() => fill(c0, model.vars));
         </ol>
         <div class="gap" />
       </template>
-      <p>{{ c.ivFluids.plasmalyte }}</p>
+      <p><RichText inline :content="c.ivFluids.plasmalyte" /></p>
       <div class="gap" /><div class="gap" />
 
       <h3>{{ c.notes.heading }}</h3>
       <div class="gap" />
       <h4><RichText inline :content="c.notes.sodium.heading" /></h4>
-      <p v-for="p in c.notes.sodium.body" :key="p">{{ p }}</p>
+      <p v-for="p in c.notes.sodium.body" :key="p"><RichText inline :content="p" /></p>
       <div class="formula-row"><Formula :tokens="formulae.correctedSodium" /></div>
-      <p v-for="p in c.notes.sodium.after" :key="p">{{ p }}</p>
+      <p v-for="p in c.notes.sodium.after" :key="p"><RichText inline :content="p" /></p>
       <div class="gap" />
       <!-- ICP C5 -->
       <h4>{{ c.notes.hypernatraemia.heading }}</h4>
-      <p v-for="p in c.notes.hypernatraemia.body" :key="p">{{ p }}</p>
+      <p v-for="p in c.notes.hypernatraemia.body" :key="p"><RichText inline :content="p" /></p>
       <div class="gap" />
       <h4>{{ c.notes.chloride.heading }}</h4>
-      <p v-for="p in c.notes.chloride.body" :key="p">{{ p }}</p>
+      <p v-for="p in c.notes.chloride.body" :key="p"><RichText inline :content="p" /></p>
     </AppendixBody>
   </PathwayPage>
 </template>

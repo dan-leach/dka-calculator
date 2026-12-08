@@ -1,15 +1,28 @@
 <script setup>
 /** Green pentagon marking the start of a chart ("START HERE", "From flow chart …"). */
+import { computed } from "vue";
 import { atProp, atStyle, sizeProp } from "../lib/geometry.js";
+import { usePathwayOptional } from "../lib/context.js";
+import { firstFlowChartPage, pageHref } from "../lib/links.js";
 import RichText from "./RichText.vue";
 
-defineProps({ at: atProp, text: { type: String, required: true }, size: sizeProp });
+const props = defineProps({ at: atProp, text: { type: String, required: true }, size: sizeProp });
+
+// "From flow chart 3 …": the whole node links back to that flow chart.
+const ctx = usePathwayOptional();
+const href = computed(() => pageHref(ctx?.idPrefix, firstFlowChartPage(props.text)));
 </script>
 
 <template>
-  <div class="pw-start" :class="`fs-${size}`" :style="atStyle(at)">
-    <div class="label"><RichText inline :content="text" /></div>
-  </div>
+  <component
+    :is="href ? 'a' : 'div'"
+    :href="href || undefined"
+    class="pw-start"
+    :class="[`fs-${size}`, { 'pw-link': href }]"
+    :style="atStyle(at)"
+  >
+    <div class="label"><RichText inline :links="false" :content="text" /></div>
+  </component>
 </template>
 
 <style scoped>

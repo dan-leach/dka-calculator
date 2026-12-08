@@ -12,6 +12,8 @@
 import { computed } from "vue";
 import { atProp, atStyle, sizeProp } from "../lib/geometry.js";
 import RichText from "./RichText.vue";
+import { usePathwayOptional } from "../lib/context.js";
+import { pageHref } from "../lib/links.js";
 import StatusIcon from "./StatusIcon.vue";
 
 const props = defineProps({
@@ -24,7 +26,15 @@ const props = defineProps({
   align: { type: String, default: "left", validator: (v) => ["left", "center"].includes(v) },
   valign: { type: String, default: "top", validator: (v) => ["top", "center"].includes(v) },
   size: sizeProp,
+  /**
+   * Make the whole box a link to this page of the document (e.g. "See also
+   * page 4" boxes, or a box about a condition covered by another flow chart).
+   */
+  linkPage: { type: Number, default: null },
 });
+
+const ctx = usePathwayOptional();
+const href = computed(() => pageHref(ctx?.idPrefix, props.linkPage));
 
 // Tail stroke in mm = --stroke-callout (2px; 1 CSS px = 25.4/96 mm), so the
 // pointer outline is exactly as thick as the bubble border.
@@ -55,11 +65,17 @@ const tailGeom = computed(() => {
 </script>
 
 <template>
-  <div class="pw-callout" :class="[kind, `fs-${size}`]" :style="atStyle(at)">
+  <component
+    :is="href ? 'a' : 'div'"
+    :href="href || undefined"
+    class="pw-callout"
+    :class="[kind, `fs-${size}`, { 'pw-link': href }]"
+    :style="atStyle(at)"
+  >
     <div class="bubble" :class="[`a-${align}`, `v-${valign}`, icon ? `icon-${iconPlacement}` : '']">
       <div class="inner">
         <span v-if="icon && iconPlacement === 'corner'" class="icon-gap" aria-hidden="true" />
-        <RichText v-if="text != null" :content="text" />
+        <RichText v-if="text != null" :links="!href" :content="text" />
         <slot />
       </div>
     </div>
@@ -74,7 +90,7 @@ const tailGeom = computed(() => {
       <polyline :points="tailGeom.sides" class="tail-sides" :stroke-width="STROKE" />
     </svg>
     <StatusIcon v-if="icon" :kind="kind" :placement="iconPlacement" />
-  </div>
+  </component>
 </template>
 
 <style scoped>

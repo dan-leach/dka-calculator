@@ -1,4 +1,6 @@
 <script setup>
+import { usePathway } from "../lib/context.js";
+import { firstPageNumber, pageHref } from "../lib/links.js";
 /** Page 2 – Introductory notes. LAYOUT ONLY: wording is in content/p02-intro.js. */
 import c from "../content/p02-intro.js";
 import common from "../content/common.js";
@@ -15,6 +17,7 @@ import PathLabel from "../components/PathLabel.vue";
 import Wire from "../components/Wire.vue";
 
 const L = c.legend;
+const { idPrefix } = usePathway();
 const DESC_X = 67.5;
 const sectionTop = { main: 157.5, complications: 215.5, appendix: 257 };
 </script>
@@ -63,7 +66,8 @@ const sectionTop = { main: 157.5, complications: 215.5, appendix: 257 };
       <TextBlock :at="[10, sectionTop[s.section] - 0.2, 190]" align="center" size="m" bold :text="s.heading" />
       <div class="index" :style="{ top: `${sectionTop[s.section] + 4}mm` }">
         <template v-for="[pg, title] in s.entries" :key="pg + title">
-          <span>{{ pg }}</span><span>{{ title }}</span>
+          <a class="pw-link" :href="pageHref(idPrefix, firstPageNumber(pg))">{{ pg }}</a>
+          <a class="pw-link" :href="pageHref(idPrefix, firstPageNumber(pg))">{{ title }}</a>
         </template>
       </div>
     </template>

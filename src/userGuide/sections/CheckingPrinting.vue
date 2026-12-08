@@ -47,7 +47,10 @@
     </li>
     <li>
       To save a PDF, choose <em>Save as PDF</em> (or <em>Microsoft Print to
-      PDF</em>) as the printer.
+      PDF</em>) as the printer. The suggested file name is "DKA care pathway –
+      <em>patient name</em> – <em>protocol start date</em>" (for example "DKA
+      care pathway – Joe Bloggs – 2026-12-08"); you can change it when
+      saving.
     </li>
   </ul>
   <p>

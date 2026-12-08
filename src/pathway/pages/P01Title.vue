@@ -1,5 +1,6 @@
 <script setup>
 /** Page 1 – Title page. LAYOUT ONLY: wording is in content/p01-title.js. */
+import RichText from "../components/RichText.vue";
 import { computed } from "vue";
 import c0 from "../content/p01-title.js";
 import { fill } from "../lib/fill.js";
@@ -54,7 +55,7 @@ const m = model;
       <div class="safety">
         <p class="safety-heading">{{ c.safety.heading }}</p>
         <template v-for="(p, i) in c.safety.paragraphs" :key="i">
-          <p v-if="p">{{ p }}</p>
+          <p v-if="p"><RichText inline :content="p" /></p>
           <p v-else class="gap" />
         </template>
       </div>
@@ -62,13 +63,13 @@ const m = model;
 
     <!-- Blank ICP: pointer to the calculator -->
     <div v-if="m.blank" class="inputs-check calculator">
-      <p class="calc-heading">{{ c.blank.calculatorHeading }}</p>
-      <p>{{ c.blank.calculator }}</p>
+      <p class="calc-heading"><RichText inline :content="c.blank.calculatorHeading" /></p>
+      <p><RichText inline :content="c.blank.calculator" /></p>
     </div>
 
     <!-- Values used for the calculations, for the clinician to check -->
     <div v-else class="inputs-check">
-      <p>{{ c.inputsCheckIntro }}</p>
+      <p><RichText inline :content="c.inputsCheckIntro" /></p>
       <div class="grid">
         <span>{{ m.inputsCheck.weight }}</span><span>{{ m.inputsCheck.pHBicarb }}</span>
         <span>{{ m.inputsCheck.shock }}</span><span>{{ m.inputsCheck.insulin }}</span>

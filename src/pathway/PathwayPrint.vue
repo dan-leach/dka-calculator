@@ -12,9 +12,15 @@
  *   <PathwayPrint ref="printer" :request="req" on-screen />
  *   await printer.value.print()
  *
+ * While the pathway is shown, the page title is set to
+ * "DKA care pathway – <name> – <protocol start yyyy-mm-dd>", which browsers
+ * suggest as the "Save as PDF" file name. It is set when the pathway is
+ * generated (not only on the Print button), so Ctrl+P gets it too, and the
+ * previous title is restored when the pathway is closed.
+ *
  * `request` is the object built by GenerateProtocol.vue buildPathwayRequest().
  */
-import { computed, nextTick, ref } from "vue";
+import { nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import PathwayDocument from "./PathwayDocument.vue";
 import { buildPathwayModel } from "./model/buildPathwayModel.js";
 
@@ -28,7 +34,31 @@ const props = defineProps({
 // Throws (to the caller) if the calculations are incomplete.
 const model = buildPathwayModel(props.request);
 const root = ref(null);
-const title = computed(() => `DKA Protocol for ${props.request.patientName}`);
+
+/** Removes characters that are not allowed in file names. */
+const safeForFileName = (text) =>
+  String(text ?? "")
+    .replace(/[\\/:*?"<>|]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+/** "DKA care pathway – Joe Bloggs – 2026-12-08" (protocol start date). */
+const title = [
+  "DKA care pathway",
+  safeForFileName(props.request.patientName),
+  String(props.request.protocolStartDatetime ?? "").slice(0, 10),
+]
+  .filter(Boolean)
+  .join(" – ");
+
+let previousTitle = null;
+onMounted(() => {
+  previousTitle = document.title;
+  document.title = title;
+});
+onBeforeUnmount(() => {
+  if (previousTitle !== null) document.title = previousTitle;
+});
 
 /** Waits until fonts and images are ready, then opens the print dialogue. */
 async function print() {
@@ -37,15 +67,7 @@ async function print() {
   const imgs = [...(root.value?.querySelectorAll("img") || [])];
   await Promise.all(imgs.map((img) => img.decode().catch(() => {})));
 
-  // The default "Save as PDF" file name follows the document title; match
-  // the previous download name, then restore the page title afterwards.
-  const previous = document.title;
-  document.title = title.value;
-  const restore = () => {
-    document.title = previous;
-    window.removeEventListener("afterprint", restore);
-  };
-  window.addEventListener("afterprint", restore);
+  // The page title (the suggested "Save as PDF" file name) is already set.
   window.print();
 }
 
@@ -54,11 +76,11 @@ defineExpose({ print });
 
 <template>
   <div v-if="onScreen" class="pathway-screen">
-    <PathwayDocument :model="model" />
+    <PathwayDocument :model="model" id-prefix="screen" />
   </div>
   <Teleport to="body">
     <div ref="root" class="pathway-print-root pathway-print-only">
-      <PathwayDocument :model="model" />
+      <PathwayDocument :model="model" id-prefix="print" />
     </div>
   </Teleport>
 </template>

@@ -14,11 +14,17 @@ const props = defineProps({
   model: { type: Object, required: true },
   /** Render only these page numbers (1-based); all pages when empty. */
   only: { type: Array, default: () => [] },
+  /**
+   * Prefix for the page anchors (#<prefix>-page-<n>) used by the links in the
+   * document. Give each copy on the same web page its own prefix.
+   */
+  idPrefix: { type: String, default: "pw" },
 });
 
 providePathway({
   model: props.model,
   pageCount: pages.length,
+  idPrefix: props.idPrefix,
 });
 
 const shown = computed(() =>

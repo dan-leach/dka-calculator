@@ -34,8 +34,11 @@ const style = computed(() => {
 </script>
 
 <template>
-  <svg class="pw-qr" :style="style" :viewBox="`0 0 ${qr.size} ${qr.size}`" shape-rendering="crispEdges">
-    <rect :width="qr.size" :height="qr.size" fill="#fff" />
-    <path :d="qr.d" fill="#000" />
-  </svg>
+  <!-- The code is also a link, so it can be clicked on screen or in a PDF. -->
+  <a class="pw-qr-link" :href="value" target="_blank" rel="noopener" :style="style">
+    <svg class="pw-qr" :viewBox="`0 0 ${qr.size} ${qr.size}`" shape-rendering="crispEdges">
+      <rect :width="qr.size" :height="qr.size" fill="#fff" />
+      <path :d="qr.d" fill="#000" />
+    </svg>
+  </a>
 </template>

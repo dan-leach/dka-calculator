@@ -3,13 +3,14 @@
  * Appendix 4 note sections (heading, paragraphs, optional table and
  * paragraphs after it), as defined in content/appendices.js notes.sections.
  */
+import RichText from "./RichText.vue";
 defineProps({ sections: { type: Array, required: true } });
 </script>
 
 <template>
   <template v-for="s in sections" :key="s.heading">
     <h4>{{ s.heading }}</h4>
-    <p v-for="p in s.body" :key="p">{{ p }}</p>
+    <p v-for="p in s.body" :key="p"><RichText inline :content="p" /></p>
     <table v-if="s.table" class="note-table">
       <thead>
         <tr>
@@ -22,7 +23,7 @@ defineProps({ sections: { type: Array, required: true } });
         </tr>
       </tbody>
     </table>
-    <p v-for="p in s.after || []" :key="p">{{ p }}</p>
+    <p v-for="p in s.after || []" :key="p"><RichText inline :content="p" /></p>
     <div class="gap" />
   </template>
 </template>

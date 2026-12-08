@@ -19,8 +19,9 @@ const route = useRoute();
 const fixtureKey = String(route.query.fixture || "a");
 const fixture = structuredClone(fixtures[fixtureKey] || fixtures.a);
 if (route.query.watermark === "1") fixture.config.client.underDevelopment = true;
-const model =
-  route.query.blank === "1" ? buildBlankPathwayModel(structuredClone(blankConfig)) : buildPathwayModel(fixture);
+const blankCfg = structuredClone(blankConfig);
+if (route.query.watermark === "1") blankCfg.client.underDevelopment = true;
+const model = route.query.blank === "1" ? buildBlankPathwayModel(blankCfg) : buildPathwayModel(fixture);
 const only = computed(() =>
   String(route.query.page || "")
     .split(",")

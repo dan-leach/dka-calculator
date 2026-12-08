@@ -1,5 +1,6 @@
 <script setup>
 /** Page 18 – Appendix 4 continued, disclaimer and end of pathway. Wording: content/appendices.js. */
+import RichText from "../components/RichText.vue";
 import { computed } from "vue";
 import c0 from "../content/appendices.js";
 import { fill } from "../lib/fill.js";
@@ -20,7 +21,7 @@ const n = computed(() => c.value.notes);
       <AppendixSections :sections="n.sections.slice(SPLIT)" />
 
       <h4>{{ c.disclaimer.heading }}</h4>
-      <p>{{ c.disclaimer.body }}</p>
+      <p><RichText inline :content="c.disclaimer.body" /></p>
       <div class="gap" /><div class="gap" />
       <h4 class="centre">{{ c.end }}</h4>
     </AppendixBody>

@@ -81,6 +81,28 @@ All positions are millimetres from the top-left of the page:
 Fixtures (`dev/fixtures.js`) are synthetic: "TEST PATIENT", NHS numbers from
 the 999 test range, invented values. Never add real patient data.
 
+## Links
+
+Links work on screen and are kept as clickable links in a saved PDF
+(`lib/links.js`). They look like the surrounding text, so the printout is
+unchanged.
+
+- Contents page rows and "Go to …" / "Return to …" nodes link to the page
+  they name. "Return to MAIN PROTOCOL section" (complications) links to
+  flow chart 6 (`MAIN_PROTOCOL_RETURN_PAGE`). "From flow chart N …" start
+  nodes link back to that flow chart.
+- In text, "page N", "pages N–M", "flow chart N", "appendix N" ("appendix
+  N, page M" as one link to page M), "the appendices" and "the disclaimer at
+  the end of this document" link within the document, and web and email
+  addresses link out (`mailto:` for email). This is automatic for text
+  rendered by `RichText`; content files need no markup.
+- A `Callout` with `link-page` is a link as a whole (e.g. the "See also"
+  boxes and the HHS box on flow chart 1, which links to flow chart 13).
+- QR codes link to the address they encode.
+- Each page has the anchor `<idPrefix>-page-<n>`; the on-screen and print
+  copies use different prefixes (`screen`, `print`). If the page order
+  changes, update `FLOW_CHART_PAGES` in `lib/links.js`.
+
 ## Printing
 
 - After generation, `GenerateProtocol.vue` shows the pathway on the page
@@ -95,7 +117,9 @@ the 999 test range, invented values. Never add real patient data.
 - The serial data sheet (page 11) is laid out landscape and rotated onto a
   portrait sheet, so all browsers print it the same way.
 - Users should choose A4, scale 100%. Default "Save as PDF" file name:
-  `DKA Protocol for <name>`.
+  `DKA care pathway – <name> – <protocol start yyyy-mm-dd>`. It is the page
+  title, set by `PathwayPrint.vue` as soon as the pathway is shown (so it
+  also applies to Ctrl+P) and restored when the pathway is closed.
 - Blank ICP PDF for the start page and the BSPED website: open
   `/pathway-preview?blank=1` and save as PDF (A4, scale 100%, no headers or
   footers) to `public/DKA-ICP-v2.0.pdf`.

@@ -6,7 +6,7 @@ Clinical content changes to the BSPED Paediatric DKA integrated care pathway (IC
 
 **Status: draft, awaiting clinical sign-off.**
 
-Built as HTML from this repository (`src/pathway/`) instead of the Lucidchart images. It is now 18 pages (appendix 4 runs over pages 16–18), and there is a pre-filled version (from the DKA Calculator) and a blank version for manual completion.
+Built as HTML from this repository (`src/pathway/`) instead of the Lucidchart images. It is now 18 pages (appendix 4 runs over pages 16–18), and there is a pre-filled version (from the DKA Calculator) and a blank version for manual completion. In the PDF, the contents page, "Go to" nodes, page and flow chart references, web and email addresses, and QR codes are clickable links. The blank version's header has no audit ID or protocol start.
 
 Changes from v1.7, in line with the 2026 guideline:
 

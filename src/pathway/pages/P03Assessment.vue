@@ -15,6 +15,7 @@ import Checkbox from "../components/Checkbox.vue";
 import SignOff from "../components/SignOff.vue";
 import Wire from "../components/Wire.vue";
 import RichText from "../components/RichText.vue";
+import { FLOW_CHART_PAGES, firstPageNumber } from "../lib/links.js";
 
 const { model } = usePathway();
 const a = c.assessment;
@@ -79,9 +80,11 @@ const initialRows = [
 
     <ProcessBox :at="[108.5, 82.5, 52.5, 15]" variant="option" size="xs" :text="c.outcomes.hhs.criteria" />
     <EndNode :at="[167.5, 80.5, 33, 19]" alert :text="c.outcomes.hhs.result" />
+    <!-- Links to flow chart 13, HHS (page 14) -->
     <Callout
       :at="[109, 100.3, 91.3, 9.4]"
       :tail="{ to: [151.5, 97.6], base: [[152.5, 100.5], [157, 100.5]] }"
+      :link-page="FLOW_CHART_PAGES[13]"
       :text="c.outcomes.hhs.info"
     />
 
@@ -148,6 +151,7 @@ const initialRows = [
       valign="center"
       size="s"
       :tail="{ to: [86.5, 196.5], base: [[86, 198], [89.5, 198]] }"
+      :link-page="firstPageNumber(a.circulation.seeAlso)"
       :text="a.circulation.seeAlso"
     />
 
@@ -174,6 +178,7 @@ const initialRows = [
       valign="center"
       size="s"
       :tail="{ to: [149.5, 196.5], base: [[149, 198], [152.5, 198]] }"
+      :link-page="firstPageNumber(a.disability.seeAlso)"
       :text="a.disability.seeAlso"
     />
 
