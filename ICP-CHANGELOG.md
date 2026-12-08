@@ -14,6 +14,7 @@ Changes from v1.7, in line with the 2026 guideline:
 - **Resuscitation:** new alert for when to seek urgent critical care review. Oxygen at 100% initially, then titrated. Updated signs of shock. Shock boluses are 10 mL/kg of isotonic crystalloid (balanced fluids preferred), maximum 500 mL each. Non-shocked children get "initial fluids" of 10 mL/kg (maximum 1000 mL), which are subtracted from the deficit. Phosphate and calcium added to the bloods, and islet antibodies and TPO for new diagnoses. More early signs of cerebral oedema.
 - **Fluids:**
   - weight is the actual weight up to +3SD for age, for all weight-based calculations, with a caution about fluid overload
+- **Title page (pre-filled ICP):** the "values used" box shows the weight without "weight safety limit override?", as the calculator no longer has a weight-limit override (08/12/2026).
   - where pH and bicarbonate disagree, the more severe category is used
   - isotonic crystalloid wording, with balanced crystalloid guidance
   - glucose-containing fluids if blood glucose is already below 14 mmol/L.

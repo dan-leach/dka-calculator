@@ -19,12 +19,7 @@ const continueClick = () => {
     .classList.add("was-validated");
 
   if (data.value.form.isValid(4)) {
-    const nextRoute =
-      data.value.inputs.weight.limit.override &&
-      !data.value.retrospectiveEpisode
-        ? "/form-override-confirm"
-        : "/form-audit-details";
-    router.push(nextRoute);
+    router.push("/form-audit-details");
   }
 };
 
@@ -217,29 +212,27 @@ useFormGuard(
         /></span>
       </div>
       <div
-        v-if="showErrors || data.inputs.weight.limit.exceeded"
+        v-if="showErrors"
         class="form-text text-danger mx-1"
         id="weightErrors"
       >
         {{ data.inputs.weight.errors }}
       </div>
+      <!-- Weight outside +/-2SD for age: advice only, never blocks the form -->
       <div
-        class="form-check form-switch ms-1 my-1"
-        v-if="
-          data.inputs.weight.limit.exceeded &&
-          data.inputs.weight.val < data.inputs.weight.max()
-        "
+        v-if="!data.inputs.weight.errors && data.inputs.weight.limit.outsideTwoSD()"
+        class="alert alert-warning py-2 px-3 mt-2 mb-1 small"
+        role="status"
+        id="weightOutsideTwoSD"
       >
-        <input
-          class="form-check-input"
-          type="checkbox"
-          v-model="data.inputs.weight.limit.override"
-          @change="data.inputs.weight.isValid()"
-          id="weightLimitOverride"
-        />
-        <label class="form-check-label" for="weightLimitOverride">{{
-          data.inputs.weight.limit.overrideLabel
-        }}</label>
+        This weight is more than 2 standard deviations
+        {{ data.inputs.weight.limit.outsideTwoSD() }} the mean for age ({{
+          data.inputs.weight.limit.outsideTwoSD() === "below"
+            ? `-2SD: ${data.inputs.weight.limit.lower().toFixed(2)}`
+            : `+2SD: ${data.inputs.weight.limit.upper().toFixed(2)}`
+        }}
+        kg). Please double check the weight is correct. If it is correct,
+        continue with this weight.
       </div>
       <!-- 2026 guideline: weights above +3SD for age are limited, not blocked -->
       <div

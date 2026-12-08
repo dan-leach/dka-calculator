@@ -43,9 +43,9 @@ const config = inject("config");
       the row for the patient's age (rounded down to the nearest half year).
     </li>
     <li>
-      A heavier weight is accepted; you do not need to override anything. The
-      clinical details form shows "Calculations will use <em>X</em> kg, the
-      +3SD weight for age" under the weight.
+      A heavier weight is accepted. The clinical details form shows
+      "Calculations will use <em>X</em> kg, the +3SD weight for age" under the
+      weight.
     </li>
     <li>
       On the care pathway, the weight used is marked with a red asterisk and a
@@ -58,17 +58,16 @@ const config = inject("config");
     </li>
   </ul>
 
-  <h4>The low-weight check (−2SD)</h4>
+  <h4>Weights outside ±2SD for age</h4>
   <p>
-    If the weight is more than 2 standard deviations below the mean for age,
-    the form shows an error giving the lower limit. This usually means the
-    weight or date of birth has been mistyped: check both first.
+    If the weight is more than 2 standard deviations below or above the mean
+    for the patient's age and sex, an amber message appears under the weight
+    giving the −2SD or +2SD value. This can mean the weight or the date of
+    birth has been mistyped, so <strong>double check both</strong>.
   </p>
   <p>
-    If you are sure the weight is correct, switch on <strong>Override weight
-    limit</strong> under the weight. A confirmation page then opens after the
-    clinical details form; select <strong>Proceed</strong> to continue with
-    that weight, or go back to change it. Whether the limit was overridden is
-    recorded for the audit, and the title page of the care pathway shows it.
+    The message is advice only: it does not stop you continuing. If the weight
+    is correct, continue with it. (A weight above +3SD for age is still
+    limited to the +3SD weight for the calculations, as described above.)
   </p>
 </template>

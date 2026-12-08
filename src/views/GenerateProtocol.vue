@@ -204,7 +204,6 @@ const generate = {
     }
 
     payload.patientAge = data.value.inputs.patientDOB.patientAge.val;
-    payload.weightLimitOverride = data.value.inputs.weight.limit.override;
     payload.appVersion = {
       client: config.value.client.version,
       icp: config.value.icp.version,
@@ -235,7 +234,6 @@ const generate = {
       ethnicSubgroup: inputs.ethnicSubgroup.val,
       patientHospNum: inputs.patientHospNum.val,
       weight: inputs.weight.val,
-      override: inputs.weight.limit.override,
       pH: inputs.pH.val,
       bicarbonate: inputs.bicarbonate.val,
       glucose: inputs.glucose.val,
@@ -298,12 +296,6 @@ useFormGuard(
     { formIndex: 1, redirect: "/form-disclaimer" },
     { formIndex: 3, redirect: "/form-patient-details" },
     { formIndex: 4, redirect: "/form-clinical-details" },
-    {
-      check: () =>
-        data.value.inputs.weight.limit.override &&
-        !data.value.inputs.weight.limit.overrideConfirm,
-      redirect: "/form-override-confirm",
-    },
     { formIndex: 5, redirect: "/form-audit-details" },
   ],
   () => {

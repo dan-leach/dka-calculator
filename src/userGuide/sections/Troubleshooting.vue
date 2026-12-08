@@ -31,11 +31,11 @@ const config = inject("config");
         </td>
       </tr>
       <tr>
-        <td>"Weight is more than 2 standard deviations below the mean for age"</td>
+        <td>"This weight is more than 2 standard deviations below (or above) the mean for age …"</td>
         <td>
-          Check the weight and date of birth. See
-          <RouterLink to="/user-guide/weight">Weight and weight limits</RouterLink>
-          for the override.
+          Advice, not an error. Double check the weight and the date of birth;
+          if the weight is correct, continue with it. See
+          <RouterLink to="/user-guide/weight">Weight and weight limits</RouterLink>.
         </td>
       </tr>
       <tr>

@@ -52,7 +52,6 @@ const base = {
 export const fixtureA = {
   ...base,
   weight: "50.00",
-  override: false,
   pH: "7.00",
   bicarbonate: "8.0",
   glucose: "30.0",
@@ -95,7 +94,6 @@ export const fixtureB = {
   patientSex: "female",
   auditID: "TEST02",
   weight: "95.00",
-  override: false,
   pH: "7.15",
   bicarbonate: "",
   glucose: "24.5",
@@ -135,7 +133,6 @@ export const fixtureC = {
   patientDOB: "2009-09-01",
   auditID: "TEST03",
   weight: "140.00",
-  override: false,
   pH: "7.05",
   bicarbonate: "4.0",
   glucose: "28.0",

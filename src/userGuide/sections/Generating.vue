@@ -119,7 +119,7 @@ const range = (r, unit = "") =>
           In kg, {{ range(v.weight, " kg") }}. Use the actual measured weight
           where possible. See
           <RouterLink to="/user-guide/weight">Weight and weight
-          limits</RouterLink> for the +3SD limit and the low-weight check.
+          limits</RouterLink> for the +3SD limit and the ±2SD weight check.
         </td>
       </tr>
       <tr>
@@ -146,11 +146,6 @@ const range = (r, unit = "") =>
     Severity is not entered: the calculator grades it from pH and bicarbonate.
     The insulin rate is not entered either: the guideline sets a starting
     rate of 0.05 Units/kg/hour for all patients.
-  </p>
-  <p>
-    If you entered a weight more than 2 standard deviations below the mean for
-    age and chose to override the limit, a confirmation page opens next. Check
-    the weight, then confirm or go back.
   </p>
 
   <h4>5. Audit details</h4>

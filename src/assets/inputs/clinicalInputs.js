@@ -280,7 +280,7 @@ export const clinicalInputs = {
     val: null,
     label: "Weight",
     form: [4],
-    info: "Weight is used to calculate fluid volumes, insulin and other weight-based doses. In line with the BSPED 2026 guideline, calculations use the actual weight up to a maximum of +3SD above the mean weight for age. Weight is stored by the DKA Calculator for audit purposes. If the weight provided is more than 2 standard deviations below the mean for age, whether or not you override this limit is also recorded.",
+    info: "Weight is used to calculate fluid volumes, insulin and other weight-based doses. In line with the BSPED 2026 guideline, calculations use the actual weight up to a maximum of +3SD above the mean weight for age. If the weight is more than 2 standard deviations below or above the mean for age, you are asked to double check it. Weight is stored by the DKA Calculator for audit purposes.",
     min() {
       return config.value.validation.weight.min;
     },
@@ -290,13 +290,34 @@ export const clinicalInputs = {
     step: 0.01,
     limit: {
       /**
-       * Lower weight limit (-2SD for age, by sex and age in months). A weight
-       * below it needs the clinician to override the limit.
-       * @returns {number}
+       * -2SD and +2SD weight for age (config.weightLimits[sex].lower / .upper,
+       * one value per month of age). Used only to advise the clinician to
+       * double check the weight; they never block the form.
+       * @returns {number|null} null if not available for this age or config
        */
       lower() {
-        return config.value.weightLimits[data.value.inputs.patientSex.val]
-          .lower[data.value.inputs.patientDOB.ageMonths()];
+        return this.twoSD("lower");
+      },
+      upper() {
+        return this.twoSD("upper");
+      },
+      twoSD(which) {
+        const table = config.value.weightLimits?.[data.value.inputs.patientSex.val]?.[which];
+        const value = table?.[data.value.inputs.patientDOB.ageMonths()];
+        return typeof value === "number" ? value : null;
+      },
+      /**
+       * Whether the entered weight is more than 2SD below or above the mean
+       * for age: "below", "above" or null.
+       */
+      outsideTwoSD() {
+        const weight = Number.parseFloat(data.value.inputs.weight.val);
+        if (!Number.isFinite(weight)) return null;
+        const lower = this.lower();
+        const upper = this.upper();
+        if (lower != null && weight < Number.parseFloat(lower.toFixed(2))) return "below";
+        if (upper != null && weight > Number.parseFloat(upper.toFixed(2))) return "above";
+        return null;
       },
       /**
        * +3SD weight for age (guideline 13.6; config.weightLimits3SD, rows of
@@ -322,10 +343,6 @@ export const clinicalInputs = {
         const weight = Number.parseFloat(data.value.inputs.weight.val);
         return limit != null && weight > limit ? limit : null;
       },
-      exceeded: false,
-      override: false,
-      overrideConfirm: false,
-      overrideLabel: "Override weight limit",
     },
     /**
      * Validates the weight.
@@ -350,26 +367,10 @@ export const clinicalInputs = {
         "Weight"
       );
       this.errors = errors.join(" ");
-      if (errors.length) return false;
-
-      // Only a low weight needs an override. A weight above +3SD for age is
-      // accepted: the calculations use the +3SD weight (see limit.weightUsed).
-      if (
-        Number.parseFloat(this.val) <
-        Number.parseFloat(this.limit.lower().toFixed(2))
-      ) {
-        this.limit.exceeded = true;
-        if (!this.limit.override) {
-          this.errors += `Weight is more than 2 standard deviations below the mean for age (lower limit ${this.limit
-            .lower()
-            .toFixed(2)} kg).`;
-        }
-      } else {
-        this.limit.exceeded = false;
-        this.limit.override = false;
-      }
-      if (this.errors) return false;
-      return true;
+      // A weight outside +/-2SD for age is not an error: the form shows advice
+      // to double check it (limit.outsideTwoSD). Above +3SD, the calculations
+      // use the +3SD weight (limit.weightUsed).
+      return !errors.length;
     },
     errors: "",
   },

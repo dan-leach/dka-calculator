@@ -67,10 +67,11 @@ onMounted(() => {
       <p>
         In line with the BSPED 2026 guideline, the DKA calculator uses the
         actual weight up to a maximum of +3SDS above the mean weight for age
-        for all weight-based calculations, and allows a minimum weight for age
-        of -2SDS. There is the facility to override the minimum weight limit
-        but clinicians do this at their own risk and the BSPED accepts no
-        liability for any adverse events. Neither BSPED nor the ICP or website authors accept any
+        for all weight-based calculations. If the weight entered is more than
+        2SDS below or above the mean for age, the calculator advises the user
+        to double check it; it remains the clinician's responsibility to
+        ensure the weight used is correct, and the BSPED accepts no liability
+        for any adverse events. Neither BSPED nor the ICP or website authors accept any
         liability for any errors arising from the use of this tool or protocols
         generated.
       </p>

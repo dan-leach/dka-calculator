@@ -34,7 +34,7 @@ function yearsAgo(years) {
  * Fills all inputs for a new (non-retrospective) test episode.
  * @param {Object} [overrides] - synthetic test cases (all optional):
  *   { age (years, may be fractional), sex ("male"|"female"), weight (kg),
- *     pH, bicarbonate, shock (boolean), override (low weight override) }
+ *     pH, bicarbonate, shock (boolean) }
  * @returns {string[]} labels and errors of any input that failed validation
  *   (empty when every form is complete and valid).
  */
@@ -70,8 +70,6 @@ export function fillTestPatient(overrides = {}) {
   i.glucose.val = 30;
   i.ketones.val = 6;
   i.weight.val = o.weight ?? 50;
-  i.weight.limit.override = !!o.override;
-  i.weight.limit.overrideConfirm = !!o.override;
   i.shockPresent.val = o.shock ? "true" : "false";
   i.preExistingDiabetes.val = "false";
   i.insulinDeliveryMethod.val = "";

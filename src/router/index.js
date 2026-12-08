@@ -8,7 +8,6 @@
  *   /form-protocol-purpose     Form 2  — episode type (new / existing patient)
  *   /form-patient-details      Form 3  — patient demographics
  *   /form-clinical-details     Form 4  — clinical measurements
- *   /form-override-confirm     (conditional) — low weight (below -2SD) override confirmation
  *   /form-audit-details        Form 5  — audit / governance fields
  *   /generate-protocol         Output  — care pathway built in the browser and printed
  *
@@ -61,11 +60,6 @@ const router = createRouter({
       path: "/form-clinical-details",
       name: "form-clinical-details",
       component: () => import("../views/FormClinicalDetails.vue"),
-    },
-    {
-      path: "/form-override-confirm",
-      name: "form-override-confirm",
-      component: () => import("../views/FormOverrideConfirm.vue"),
     },
     {
       path: "/form-audit-details",

@@ -15,7 +15,7 @@ export default {
   initialFluidsCapped: "*Limited to the maximum of {cap} mL.",
   /** Title page "values used" box. */
   inputsCheck: {
-    weight: "Weight: {weight} kg (weight safety limit override? {override})",
+    weight: "Weight: {weight} kg",
     weightCapped: "Weight: {weight} kg, calculations use {weightUsed} kg (+3SD for age)",
     pHBicarb: "pH: {pH}",
     bicarb: "Bicarbonate: {bicarbonate} mmol/L",

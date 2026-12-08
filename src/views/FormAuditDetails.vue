@@ -41,13 +41,6 @@ useFormGuard(
     { formIndex: 2, redirect: "/form-protocol-purpose" },
     { formIndex: 3, redirect: "/form-patient-details" },
     { formIndex: 4, redirect: "/form-clinical-details" },
-    {
-      check: () =>
-        data.value.inputs.weight.limit.override &&
-        !data.value.inputs.weight.limit.overrideConfirm &&
-        data.value.retrospectiveEpisode === false,
-      redirect: "/form-override-confirm",
-    },
   ],
   () => { window.scrollTo(0, 0); }
 );

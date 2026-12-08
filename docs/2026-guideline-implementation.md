@@ -157,9 +157,9 @@ The client supports the 2026 guideline only. The ICP v1.7 pdfmake renderer (`doc
 
 - **Weight** (`clinicalInputs.js`, `FormClinicalDetails.vue`):
   - the +2SD upper check and "use +2SD" option are removed
-  - the −2SD lower check and its override are kept
+  - no weight check blocks the form and there is no override (changed 08/12/2026): if the weight is more than 2SD below or above the mean for age (`config.weightLimits[sex].lower` / `.upper`, by month of age), an amber message under the weight asks the user to double check it and to continue with it if it is correct
   - when the weight is above +3SD for age, the form says "Calculations will use X kg, the +3SD weight for age". This uses `config.weightLimits3SD`, takes the row at or below the child's age, and is for display only; the API's value is authoritative.
-- **`FormOverrideConfirm.vue`:** now only for a low weight (no 75 kg cap list).
+- **`FormOverrideConfirm.vue`** and its route removed (08/12/2026); `weightLimitOverride` is no longer sent, and the care pathway title page no longer shows "weight safety limit override?".
 - **`FormDisclaimer.vue`:** weight paragraph rewritten for +3SD (see flags).
 - **Insulin rate:** the 0.05/0.1 question is removed from the form and is no longer sent (0.05 Units/kg/hour is applied by the API).
 - **`GenerateProtocol.vue`:**
@@ -220,7 +220,7 @@ The API applies the 2026 rules only. `POST /calculate` returns `calculations`:
 
 All weight-based values use `weight.used`. +3SD limit: the guideline 13.6 table row **at or below** the child's **unrounded** age (half-year rows), by sex; 18 years and over use the 18-year row. `GET /config` serves the tables as `weightLimits3SD`. Only the shock bolus and initial fluids have `limit`/`isCapped`; all numbers are unrounded. For retrospective episodes `calculations` is the string "not done for retrospective episodes".
 
-`POST /calculate` requires `weight` as a JSON number (a string is rejected with a 400) and `weightLimitOverride`, which now bypasses only the −2SD check. `insulinRate`, `use2SD` and `guidelineVersion` are ignored if sent.
+`POST /calculate` requires `weight` as a JSON number (a string is rejected with a 400). It no longer rejects weights below −2SD for age, and `weightLimitOverride` is no longer sent (API change requested 08/12/2026; `GET /config` to serve the +2SD table `weightLimits.*.upper` again). `insulinRate`, `use2SD` and `guidelineVersion` are ignored if sent.
 
 `GET /config` 2026 keys: `guidelineVersion`, `weightLimits3SD`, `mlsPerKg` (`shockBolus`, `initialFluids`, `glucoseBolus`, `hhsBolus`, `hypertonicSaline`), `maxVolumes` (`shockBolus`, `initialFluids`), `insulin.unitsPerKgPerHour`, `mannitol.gramsPerKg`, `cerebralOedemaFluids` (`maintenancePercentage`, `deficitReplacementDuration`). Removed: `caps`, `indicatorCoordinates`, `weightLimits.*.upper`, `weightLimits.max`, `validation.insulinRate`, `validation.patientAgeMonths`, and the old `mlsPerKg` keys.
 
@@ -235,6 +235,6 @@ Rounding on the ICP: volumes to whole mL, rates to 1 dp (including the cerebral 
 3. **Algorithm B17** (footnote "Excluding boluses and initial fluids"): awaiting decision.
 4. **ICP B25** (potassium < 3.0 alert wording): implemented as the agreed interpretation; awaiting your check.
 5. **Cerebral oedema fluid rate** (flow chart 9): pre-filled as "Restricted fluid rate: [X] mL/hour", with the note "½ maintenance + deficit over 72 hours, using the deficit calculated at the start of treatment" (pre-filled ICP only; the blank ICP shows an empty box without the note). It uses the starting deficit less initial fluids and does not allow for fluid already given. Whether guideline 11.1.8 means the starting deficit or the deficit still to be replaced is not yet confirmed with the guideline authors. Not on the algorithm (no patient-specific values there).
-6. **Disclaimer** (`FormDisclaimer.vue`): the weight paragraph now describes the +3SD limit and the −2SD override. Legal wording, so please review.
+6. **Disclaimer** (`FormDisclaimer.vue`): the weight paragraph now describes the +3SD limit and the ±2SD advice to double check the weight (no override). Legal wording, so please review.
 
 Confirmed 06/12/2026: rounding of the new pre-filled values; ICP B4, B21, B44, C9; algorithm A2.

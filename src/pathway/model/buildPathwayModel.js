@@ -160,7 +160,7 @@ export function buildPathwayModel(req, now = new Date()) {
     inputsCheck: {
       weight: calc.weight.isCapped
         ? check(ic.weightCapped, { weight: req.weight, weightUsed })
-        : check(ic.weight, { weight: req.weight, override: req.override }),
+        : check(ic.weight, { weight: req.weight }),
       pHBicarb: [
         check(ic.pHBicarb, { pH: req.pH }),
         req.bicarbonate ? check(ic.bicarb, { bicarbonate: req.bicarbonate }) : "",

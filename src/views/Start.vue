@@ -26,7 +26,7 @@ const autofill = (overrides = {}) => {
 // /?autofill=1 does the same on load (development only) — handy as a bookmark.
 // Optional synthetic test case, e.g.
 //   /?autofill=1&age=14.7&sex=female&weight=95&pH=7.15&shock=true
-// (also bicarb=… and override=1 for a low weight). See devAutofill.js.
+// (also bicarb=…). See devAutofill.js.
 onMounted(async () => {
   await router.isReady(); // a push during the initial navigation would be cancelled
   const q = router.currentRoute.value.query;
@@ -39,7 +39,6 @@ onMounted(async () => {
     pH: num(q.pH),
     bicarbonate: num(q.bicarb),
     shock: q.shock === "true",
-    override: q.override === "1",
   });
 });
 </script>
@@ -183,6 +182,12 @@ onMounted(async () => {
             <li>
               The insulin starting rate is no longer asked for, as it is the
               same for all patients.
+            </li>
+            <li>
+              There is no longer a weight limit to override. If the weight is
+              more than 2 standard deviations below or above the mean for age,
+              you are asked to double check it, and can continue with it if it
+              is correct.
             </li>
             <li>
               The overview algorithm (version 3) can be viewed from this page.
