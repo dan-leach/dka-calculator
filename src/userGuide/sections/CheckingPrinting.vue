@@ -32,8 +32,9 @@
 
   <h4>Printing or saving as PDF</h4>
   <p>
-    Select <strong>Print / save care pathway as PDF</strong> (above or below the
-    care pathway). Your browser's print window opens. Only the care pathway is
+    Select <strong>Print / save care pathway as PDF</strong> (the printer
+    button on the right of the screen, which stays in view as you scroll; hover
+    over a button to see its name). Your browser's print window opens. Only the care pathway is
     printed, not the rest of the page.
   </p>
   <ul>
@@ -66,8 +67,9 @@
       another audit record.
     </li>
     <li>
-      To change an entry, select <strong>Back to form</strong>, make the change
-      and generate again. <strong>Regenerate care pathway</strong> also repeats
+      To change an entry, select <strong>Back to form</strong> (the arrow
+      button), make the change and generate again. <strong>Regenerate care
+      pathway</strong> (the circular arrow button) also repeats
       the calculation. Either way, a new audit ID is created, so use the new
       care pathway and discard the old one.
     </li>

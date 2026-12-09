@@ -1,5 +1,5 @@
 <script setup>
-import { ref, nextTick } from "vue";
+import { ref, nextTick, computed, watch, onMounted, onBeforeUnmount } from "vue";
 import { data } from "../assets/data.js";
 import { useFormGuard } from "../composables/useFormGuard.js";
 import { createPatientHash } from "../assets/createPatientHash.js";
@@ -7,12 +7,48 @@ import router from "../router";
 import { api } from "@/assets/api.js";
 import { inject } from "vue";
 import PathwayPrint from "@/pathway/PathwayPrint.vue";
+import FloatingActions from "@/components/FloatingActions.vue";
 import { buildPathwayModel } from "@/pathway/model/buildPathwayModel.js";
 const config = inject("config");
 
 /** Request for the care pathway (kept in memory only; never transmitted). */
 const pathwayRequest = ref(null);
 const printer = ref(null);
+
+/**
+ * Buttons in the floating widget on the right of the screen. Print and
+ * regenerate appear once the care pathway is ready; back is always there
+ * (e.g. to leave after a failed generation).
+ */
+/** Top of the floating buttons: just below the page title (px from the top of the window). */
+const titleEl = ref(null);
+const actionsTop = ref(null);
+function placeActions() {
+  if (!titleEl.value) return;
+  actionsTop.value = Math.round(titleEl.value.getBoundingClientRect().bottom + window.scrollY + 8);
+}
+onMounted(() => {
+  placeActions();
+  window.addEventListener("resize", placeActions);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("resize", placeActions);
+  window.removeEventListener("scroll", onScroll);
+});
+
+const pageActions = computed(() => {
+  const ready = generateSteps.value.download.complete;
+  return [
+    ...(ready && pathwayRequest.value
+      ? [{ key: "print", label: "Print / save care pathway as PDF", icon: ["fas", "print"], onClick: () => printer.value.print() }]
+      : []),
+    ...(ready
+      ? [{ key: "regenerate", label: "Regenerate care pathway", icon: ["fas", "rotate-right"], onClick: () => generate.start() }]
+      : []),
+    { key: "back", label: "Back to form", icon: ["fas", "arrow-left"], variant: "secondary", onClick: () => router.push("/form-audit-details") },
+  ];
+});
 /**
  * Steps of the generation process.
  * @type {Object<string, Step>}
@@ -64,6 +100,32 @@ const generateSteps = ref({
     skip: false,
   },
 });
+
+/**
+ * When generation finishes the button labels slide out, so the user sees
+ * what the buttons do, then slide back in once the page is scrolled.
+ */
+const labelsOut = ref(false);
+let scrollStart = 0;
+function onScroll() {
+  if (Math.abs(window.scrollY - scrollStart) < 20) return; // ignore tiny movements
+  labelsOut.value = false;
+  window.removeEventListener("scroll", onScroll);
+}
+watch(
+  () => generateSteps.value.download.complete,
+  (done) => {
+    window.removeEventListener("scroll", onScroll);
+    labelsOut.value = done;
+    if (!done) return;
+    // Start listening once the pathway has been laid out, so the page settling is not taken as a scroll.
+    setTimeout(() => {
+      if (!labelsOut.value) return;
+      scrollStart = window.scrollY;
+      window.addEventListener("scroll", onScroll, { passive: true });
+    }, 500);
+  },
+);
 
 const generate = {
   /**
@@ -320,7 +382,7 @@ useFormGuard(
 
 <template>
   <div class="container my-4 needs-validation">
-    <h2 class="display-3">Generating care pathway</h2>
+    <h2 ref="titleEl" class="display-3">Generating care pathway</h2>
     <h3
       class="retrospective-indicator text-danger mx-1"
       v-if="data.retrospectiveEpisode"
@@ -421,25 +483,9 @@ useFormGuard(
     </div>
     <div v-if="generateSteps.download.complete">
       <p v-if="pathwayRequest" class="mx-1">
-        Check the care pathway below, then print it or save it as a PDF.
+        Check the care pathway below, then print it or save it as a PDF using
+        the buttons on the right of the screen.
       </p>
-      <!--print the care pathway shown below (no new calculation or audit record)-->
-      <button
-        v-if="pathwayRequest"
-        type="button"
-        @click="printer.print()"
-        class="btn btn-primary mb-2 me-2"
-      >
-        Print / save care pathway as PDF
-      </button>
-      <!--retry-->
-      <button
-        type="button"
-        @click="generate.start"
-        class="btn btn-primary mb-2"
-      >
-        Regenerate care pathway
-      </button>
     </div>
     <div v-if="data.retrospectiveEpisode">
       <!--retrospective audit-->
@@ -457,15 +503,14 @@ useFormGuard(
         Provide retrospective audit data
       </button>
     </div>
-    <!--back-->
-    <button
-      type="button"
-      @click="router.push('/form-audit-details')"
-      class="btn btn-secondary"
-    >
-      Back to form
-    </button>
   </div>
+  <!--print / regenerate / back: fixed to the right, so they stay in reach while scrolling the pathway-->
+  <FloatingActions
+    :actions="pageActions"
+    :top="actionsTop"
+    :expanded="labelsOut"
+    label="Care pathway actions"
+  />
   <!--the generated care pathway, shown for checking before printing-->
   <PathwayPrint
     v-if="pathwayRequest"
@@ -473,14 +518,6 @@ useFormGuard(
     :request="pathwayRequest"
     on-screen
   />
-  <div
-    v-if="pathwayRequest && generateSteps.download.complete"
-    class="container mb-5 text-center"
-  >
-    <button type="button" @click="printer.print()" class="btn btn-primary">
-      Print / save care pathway as PDF
-    </button>
-  </div>
 </template>
 
 <style scoped>
