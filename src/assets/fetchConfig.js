@@ -27,7 +27,7 @@ const clientUnderDevelopment =
 
 // Set client version here.
 const clientVersion = "3.0";
-const clientLastUpdated = "2026-12-06";
+const clientLastUpdated = "2026-12-09";
 
 /**
  * Care pathway (ICP) version, printed on the pathway built in the browser
@@ -35,7 +35,7 @@ const clientLastUpdated = "2026-12-06";
  * at clinical sign-off (see docs/2026-guideline-implementation.md).
  */
 const icpVersion = "2.0";
-const icpLastUpdated = "2026-12-03";
+const icpLastUpdated = "2026-12-09";
 const icpIsDraft = true;
 
 /**

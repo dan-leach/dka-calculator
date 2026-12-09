@@ -9,6 +9,12 @@
 export default {
   /** ICP B18 / guideline 4.3.4: actual weight, limited to +3SD for age. */
   weightCapped: "*Calculations use {weightUsed} kg, the +3SD weight for age (actual weight {weightActual} kg).",
+  /**
+   * Short form of weightCapped for narrow boxes (flow chart 9 hypertonic
+   * saline, mannitol and restricted fluid rate; flow chart 13 HHS bolus).
+   * New wording, confirmed by DL 09/12/2026.
+   */
+  weightCappedShort: "*Uses {weightUsed} kg (+3SD weight for age).",
   /** ICP B12 / guideline 3.4.2: maximum 500 mL per resuscitation bolus. */
   shockBolusCapped: "*Limited to the maximum of {cap} mL per bolus.",
   /** ICP B13 / guideline 3.5.1: initial fluids maximum 1000 mL. */

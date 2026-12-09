@@ -58,7 +58,7 @@ Where to look:
 | B22 | Balanced crystalloid wording | Done | `fc04-fluids.js` `plasmalyteInfo` |
 | B23 | Early enteral potassium (on FC5) | Done | `fc05-insulin.js` `enteralPotassiumInfo` |
 | B24 | 0.05 Units/kg/hour for all; +3SD weight | Done | `fc05-insulin.js` `rateInfo`; FC5 weight box shows the weight used |
-| B25 | Defer insulin until K ≥ 3.0; central line | Done – **Check** | `fc05-insulin.js` (your agreed interpretation; oral potassium option removed) |
+| B25 | Defer insulin until K ≥ 3.0; central line | Done (wording confirmed 09/12/2026) | `fc05-insulin.js` (your agreed interpretation; oral potassium option removed) |
 | B26 | Timing from first bolus / initial fluids | Done | `fc05-insulin.js` |
 | B27 | Same cannula, anti-siphon valve | Done | `fc05-insulin.js` `sameCannula` |
 | B28 | "Continue" long-acting insulin | Done | `fc05-insulin.js` |
@@ -162,7 +162,7 @@ Other corrections made at the same time (typos only): "MONTORING" (FC5), "may re
 | B14 | See A4 | Done | – |
 | B15 | Neuroprotective line | No change | – |
 | B16 | Remove restart; add insulin increase; typo | Done | `acidosisManagement` |
-| B17 | Footnote isotonic crystalloid | Done – **awaiting decision** | `fluidsNote` ("Excluding boluses **and initial fluids**", in line with B7) |
+| B17 | Footnote isotonic crystalloid | Done (agreed 09/12/2026) | `fluidsNote` ("Excluding boluses **and initial fluids**", in line with B7) |
 | B18 | 3.9 mmol/L or below | Done | `fallingGlucose` |
 | B19 | Don't stop IV fluids | Done | `resolution` |
 | B20 | Footer | No change | – |
@@ -201,7 +201,7 @@ The client supports the 2026 guideline only. The ICP v1.7 pdfmake renderer (`doc
    - set `icpIsDraft` to `false`
    - save the blank ICP from `/pathway-preview?blank=1` to `public/DKA-ICP-v2.0.pdf`
    - check printing in Edge, Firefox and Safari.
-2. **Start page "What's new" card:** drafted for 2026 from guideline 13.1; awaiting your wording check.
+2. **Start page "What's new" card:** drafted for 2026 from guideline 13.1; wording confirmed 09/12/2026.
 
 `public/localConfig.json` (dev fallback) was regenerated from the local API's `/config` on 06/12/2026. Regenerate it whenever the API config changes. The weight maximum (`validation.weight.max`) stays at **150 kg**: the +3SD limit already caps the weight used, and the maximum is there to catch typing errors.
 
@@ -251,11 +251,16 @@ Rounding on the ICP: volumes to whole mL, rates to 1 dp (including the cerebral 
 
 ## Flags for clinical review
 
+None outstanding (09/12/2026). Resolved:
+
 1. **A1 / B56:** decided 06/12/2026; ICP matches guideline 11.2.1(i).
 2. **B33:** medical reviews still define severe DKA by pH only, while nursing (B30) includes bicarbonate < 5. This follows the "Not needed" decision; accepted for now (06/12/2026).
-3. **Algorithm B17** (footnote "Excluding boluses and initial fluids"): awaiting decision.
-4. **ICP B25** (potassium < 3.0 alert wording): implemented as the agreed interpretation; awaiting your check.
-5. **Cerebral oedema fluid rate** (flow chart 9): pre-filled as "Restricted fluid rate: [X] mL/hour", with the note "½ maintenance + deficit over 72 hours, using the deficit calculated at the start of treatment" (pre-filled ICP only; the blank ICP shows an empty box without the note). It uses the starting deficit less initial fluids and does not allow for fluid already given. Whether guideline 11.1.8 means the starting deficit or the deficit still to be replaced is not yet confirmed with the guideline authors. Not on the algorithm (no patient-specific values there).
-6. **Disclaimer** (`FormDisclaimer.vue`): the weight paragraph now describes the +3SD limit and the ±2SD advice to double check the weight (no override). Legal wording, so please review.
+3. **Algorithm B17** (footnote "Excluding boluses and initial fluids"): agreed 09/12/2026.
+4. **ICP B25** (potassium < 3.0 alert wording): confirmed 09/12/2026.
+5. **Cerebral oedema fluid rate** (flow chart 9): decided 09/12/2026 (DL). Guideline 11.1.8 means: the maintenance rate calculated in the usual way, halved; plus the deficit calculated in the usual way (less initial fluids where given), replaced over 72 hours instead of 48; the two rates added together. This is what the API calculates (`calculateCerebralOedemaFluidRate`) and the pre-filled ICP shows ("Restricted fluid rate: [X] mL/hour"; the blank ICP shows an empty box). Not on the algorithm (no patient-specific values there).
+6. **Disclaimer** (`FormDisclaimer.vue`): weight paragraph (+3SD limit, ±2SD advice to double check the weight) confirmed 09/12/2026.
+7. **Short +3SD weight message** ("*Uses X kg (+3SD weight for age).", `calculated.js` `weightCappedShort`) and the FC2 500 mL note: wording confirmed 09/12/2026.
+
+Before submission: printing to be checked in Edge, Firefox and Safari (Chrome checked). Dates updated to 09/12/2026 (ICP last updated, algorithm version label).
 
 Confirmed 06/12/2026: rounding of the new pre-filled values; ICP B4, B21, B44, C9; algorithm A2.

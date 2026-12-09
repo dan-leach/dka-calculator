@@ -119,11 +119,13 @@ const ROW = { x: 13.5, w: 184.5 };
     <!-- Maintenance rate (over 24 hours) -->
     <ProcessBox :at="[ROW.x, 196, 168, 22]" variant="sheet" />
     <TextBlock :at="[14, 200.3, 44]" align="center" size="xl" :text="c.maintenance.label" />
-    <Field variant="calc" :at="[57.5, 198, 30.5, 13]" :value="v.maintenanceVolume" class="two-line" :placeholder="b.dailyMaintenance" placeholder-size="m" />
+    <Field variant="calc" :at="[57.5, 198, 30.5, 13]" :value="v.maintenanceVolume" :capped="caps.weight.capped" class="two-line" :placeholder="b.dailyMaintenance" placeholder-size="m" />
     <TextBlock :at="[89, 201.8]" size="xl" :text="c.maintenance.divide" />
     <Field variant="calc" :at="[131, 198, 30, 13]" :value="v.maintenanceRate" />
     <TextBlock :at="[162, 201.8]" size="xl" :text="c.maintenance.unit" />
     <TextBlock v-if="blank" :at="[60, 213.3, 117]" align="right" size="m" class="example" :text="b.examples.maintenance" />
+    <!-- maintenance volume is weight-based, so the +3SD message is repeated here -->
+    <TextBlock v-if="caps.weight.capped" :at="[57.5, 212.4, 118]" size="s" colour="c-cap-alert" :text="caps.weight.message" />
 
     <!-- Starting fluid rate = maintenance + deficit replacement -->
     <ProcessBox :at="[ROW.x, 224.5, ROW.w, 22.5]" variant="sheet" />

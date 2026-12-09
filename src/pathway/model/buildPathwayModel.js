@@ -214,6 +214,7 @@ export function buildPathwayModel(req, now = new Date()) {
     /** Limits applied to calculated values: red asterisk + message. */
     caps: {
       weight: cap(calc.weight.isCapped, calculated.weightCapped),
+      weightShort: cap(calc.weight.isCapped, calculated.weightCappedShort),
       shockBolus: cap(calc.shockBolusVolume.isCapped, calculated.shockBolusCapped, { cap: calc.shockBolusVolume.cap }),
       initialFluids: cap(calc.initialFluidsVolume.isCapped, calculated.initialFluidsCapped, {
         cap: calc.initialFluidsVolume.cap,
@@ -262,7 +263,7 @@ export function buildBlankPathwayModel(config) {
     initial: { glucose: null, pH: null, ketones: null, bicarbonate: null },
     branch: { shocked: null, severity: null, preExistingDiabetes: null, pumpStoppedNA: false },
     values,
-    caps: { weight: noCap, shockBolus: noCap, initialFluids: noCap },
+    caps: { weight: noCap, weightShort: noCap, shockBolus: noCap, initialFluids: noCap },
     serial: SERIAL_REVIEW_HOURS.map((h) => ({ hours: h, time: "", date: "" })),
   };
 }

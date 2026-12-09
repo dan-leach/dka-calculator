@@ -10,7 +10,7 @@
 export default {
   // ALG B1: new version and date; based on the 2026 guideline
   title: "Overview Algorithm for the Management of Children and Young People under the age of 18 years with Diabetic Ketoacidosis",
-  version: "Version 3 – 03/12/2026 – based on the BSPED DKA guideline 2026",
+  version: "Version 3 – 09/12/2026 – based on the BSPED DKA guideline 2026", // date updated after the 09/12/2026 review
 
   history: ["Clinical History:", { ul: ["Polyuria/polydipsia", "Weight loss", "Abdominal pain", "Weakness", "Vomiting", "Confusion"] }],
   signs: ["Clinical Signs:", { ul: ["Dehydration", "Kussmaul breathing", "Ketotic smell", "Lethargy, drowsiness"] }],
@@ -28,11 +28,16 @@ export default {
 
   confirm: "Confirm diagnosis\n**DIABETIC KETOACIDOSIS**\nCall senior staff",
   // ALG B3: bicarbonate added; missing bracket fixed
-  severity: [
-    "pH <7.1 and/or bicarb. <5 = Severe DKA (10% dehydration)",
-    "pH <7.2 and/or bicarb. <10 = Moderate DKA (5% dehydration)",
-    "pH <7.3 and/or bicarb. <15 = Mild DKA (5% dehydration)",
-  ],
+  // Ranges for pH and bicarbonate, as in guideline 5.2 and ICP flow chart 4
+  // (09/12/2026). Shown as a table: as sentences the ranges no longer fit.
+  severity: {
+    columns: ["DKA severity", "pH", "and/or bicarbonate (mmol/L)", "Dehydration"],
+    rows: [
+      ["Severe", "<7.1", "<5", "10%"],
+      ["Moderate", "7.1 - 7.19", "5 - 9.9", "5%"],
+      ["Mild", "7.2 - 7.29", "10 - 14.9", "5%"],
+    ],
+  },
 
   // ALG B4: brief rewording in line with ICP B11 (guideline 3.3)
   shockSigns: {

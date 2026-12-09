@@ -2,7 +2,7 @@
 
 Clinical content changes to the BSPED Paediatric DKA integrated care pathway (ICP) and the overview algorithm. Item-by-item detail, with the review ID for each change, is in [docs/2026-guideline-implementation.md](docs/2026-guideline-implementation.md).
 
-## ICP v2.0 (draft, 03/12/2026) – 2026 guideline
+## ICP v2.0 (draft, 09/12/2026) – 2026 guideline
 
 **Status: draft, awaiting clinical sign-off.**
 
@@ -62,14 +62,15 @@ Agreed at a review of the v2.0 draft by Dan Leach, Neil Wright, James Law and Pa
 - **Flow chart 7:** "use 500mL bags…" now "e.g. 500mL bags…"; "Children going onto injections (MDI) should have had long-acting insulin before IV insulin is stopped."
 - **Flow chart 9:** "Preferred" and "Alternative" are labels on the arrows to hypertonic saline and mannitol.
 - **Flow chart 12:** "If ketones are not falling within 6-8 hours…".
+- **Limit messages (pre-filled pathway):** on flow chart 2 the initial fluids "*Limited to the maximum of 1000 mL." message now sits under the volumes, like the shock bolus message. Where the weight is limited to +3SD, the existing "*Calculations use … kg, the +3SD weight for age…" message (with an asterisk) is also shown on the maintenance volume (flow chart 4) and on each flow chart 2 arm whose volume is not already held at its maximum. It is also shown, with asterisks, on every other weight-based value: the glucose bolus (flow chart 11), and in a short form ("*Uses X kg (+3SD weight for age).") on hypertonic saline, mannitol and the restricted fluid rate (flow chart 9) and the HHS bolus (flow chart 13) (09/12/2026).
 - **Appendix 4 (phosphate):** oral phosphate in 3-4 divided doses for all age groups (previously 1-2 under 1 month and 2-4 otherwise); the guideline's table has been updated to match.
 - **Appendix 2:** retitled "WEIGHT TABLES", with headings "Estimated weight by age" and "+3SD weight tables" (DL, 09/12/2026); link and QR code to the +3SD weight tables on the DKA Calculator website (dka-calculator.co.uk/plus3SDtables), drawn from the same values the calculator uses.
 
-## Overview algorithm Version 3 (draft, 03/12/2026) – 2026 guideline
+## Overview algorithm Version 3 (draft, 09/12/2026) – 2026 guideline
 
 Built as HTML from this repository (`src/algorithm/`). Still one page.
 
-- **Diagnosis:** glucose ≥ 11 mmol/L; ketones ≥ 3 mmol/L or urine ketones 2+ or greater; severity by pH and/or bicarbonate.
+- **Diagnosis:** glucose ≥ 11 mmol/L; ketones ≥ 3 mmol/L or urine ketones 2+ or greater; severity by pH and/or bicarbonate, now shown as a small table with ranges for both (moderate: pH 7.1 - 7.19, bicarbonate 5 - 9.9 mmol/L; mild: pH 7.2 - 7.29, bicarbonate 10 - 14.9 mmol/L), matching guideline 5.2 and ICP flow chart 4 (09/12/2026).
 - **Resuscitation:** signs of shock updated; oxygen titrated after the initial 100%; boluses 10 mL/kg isotonic crystalloid (maximum 500 mL).
 - **Initial fluids** (previously "Slow Bolus"): 10 mL/kg, maximum 1000 mL.
 - **Intravenous therapy and observations:** isotonic crystalloid; insulin 0.05 Units/kg/hour; hourly glucose and ketones.

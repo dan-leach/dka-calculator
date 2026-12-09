@@ -166,4 +166,22 @@ export const fixtureC = {
 /** Config for the blank ICP preview (blank=1). */
 export const blankConfig = config;
 
-export const fixtures = { a: fixtureA, b: fixtureB, c: fixtureC };
+/**
+ * D (layout check only): as B, but with the weight limited to +3SD while the
+ * shock bolus and initial fluids stay under their maximums, so FC2 shows the
+ * +3SD weight message in both arms. Only the FC2 volumes are recalculated;
+ * the other values are B's.
+ */
+export const fixtureD = {
+  ...fixtureB,
+  auditID: "TEST04",
+  weight: "30.00",
+  calculations: {
+    ...fixtureB.calculations,
+    weight: { actual: 30, used: 20.95, limit: "20.95kg (+3SD weight for female patient aged 3 to under 3.5 years)", isCapped: true },
+    shockBolusVolume: { val: 209.5, mlsPerKg: 10, cap: 500, isCapped: false },
+    initialFluidsVolume: { val: 209.5, mlsPerKg: 10, cap: 1000, isCapped: false },
+  },
+};
+
+export const fixtures = { a: fixtureA, b: fixtureB, c: fixtureC, d: fixtureD };

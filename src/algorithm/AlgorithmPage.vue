@@ -14,6 +14,7 @@ import Callout from "../pathway/components/Callout.vue";
 import TextBlock from "../pathway/components/TextBlock.vue";
 import PathLabel from "../pathway/components/PathLabel.vue";
 import Wire from "../pathway/components/Wire.vue";
+import { atStyle } from "../pathway/lib/geometry.js";
 </script>
 
 <template>
@@ -48,7 +49,16 @@ import Wire from "../pathway/components/Wire.vue";
     <Callout :at="[82, 22.5, 46, 20.5]" :tail="{ to: [105, 46.5], base: [[101, 43], [108, 43]] }" :text="c.signs" />
     <Callout :at="[148, 29, 59, 21]" :tail="{ to: [144, 56], base: [[148, 43], [148, 49]] }" :text="c.biochemistry" />
     <ProcessBox :at="[66, 46.5, 78, 31]" size="m" valign="top" pad="1.5mm 1mm" :text="c.confirm" />
-    <TextBlock :at="[66, 65.6, 78]" align="center" size="xs" :text="c.severity.join('\n')" />
+    <table class="severity fs-xs" :style="atStyle([67.5, 60.8, 75])">
+      <thead>
+        <tr><th v-for="h in c.severity.columns" :key="h">{{ h }}</th></tr>
+      </thead>
+      <tbody>
+        <tr v-for="row in c.severity.rows" :key="row[0]">
+          <td v-for="(cell, i) in row" :key="i">{{ cell }}</td>
+        </tr>
+      </tbody>
+    </table>
 
     <!-- Shock -->
     <Callout kind="warning" :at="[3, 61.5, 59, 22]" size="xs" class="dense" :tail="{ to: [95.5, 91.2], base: [[62, 77], [62, 82]] }" :text="c.shockSigns" />
@@ -89,6 +99,20 @@ import Wire from "../pathway/components/Wire.vue";
 }
 .dense {
   line-height: 1.05;
+}
+.severity {
+  border-collapse: collapse;
+  text-align: center;
+  line-height: 1.15;
+}
+.severity th,
+.severity td {
+  border: 0.2mm solid var(--c-text);
+  padding: 0.2mm 0.8mm;
+  white-space: nowrap;
+}
+.severity th {
+  font-weight: bold;
 }
 .list :deep(p:first-child) {
   text-align: center;

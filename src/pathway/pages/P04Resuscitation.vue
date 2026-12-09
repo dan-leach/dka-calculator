@@ -20,10 +20,17 @@ import Wire from "../components/Wire.vue";
 const { model } = usePathway();
 const v = model.values;
 const shockCap = model.caps.shockBolus;
-// The shocked box grows to hold the cap message and the "4 x 500 mL < 40 mL/kg" note.
-const shockedBottom = shockCap.capped ? 238.5 : 226;
-const joinY = shockCap.capped ? 241.5 : 238;
 const initialCap = model.caps.initialFluids;
+const weightCap = model.caps.weight;
+// Red message under each arm's volumes. A volume held at its maximum
+// (500 mL bolus, 1000 mL initial fluids) no longer depends on the weight, so
+// the +3SD weight message is shown only for a volume that is not held.
+const shockMsg = shockCap.capped ? shockCap : weightCap.capped ? weightCap : null;
+const initialMsg = initialCap.capped ? initialCap : weightCap.capped ? weightCap : null;
+// The shocked box grows to hold the message and, when the bolus is held at
+// 500 mL, the "4 x 500 mL < 40 mL/kg" note.
+const shockedBottom = shockCap.capped ? 238.5 : shockMsg ? 232 : 226;
+const joinY = shockCap.capped ? 241.5 : 238;
 const YES = [79.5, 141.5];
 const NO = [133.5, 141.5];
 const shockTag = model.branch.shocked ? YES : NO;
@@ -82,32 +89,31 @@ const repeatBolusRows = [188.5, 199, 209.5];
     <ProcessBox :at="[13, 150, 88, shockedBottom - 150]" />
     <TextBlock :at="[14, 152.5, 86]" :text="c.shocked.bolus" />
     <TextBlock :at="[14, 159.8]" size="xl" :text="c.volume" />
-    <Field :at="[32, 159, 16, 8.5]" :value="v.shockBolus" :capped="shockCap.capped" />
+    <Field :at="[32, 159, 16, 8.5]" :value="v.shockBolus" :capped="!!shockMsg" />
     <TextBlock :at="[51, 159.8]" size="xl" :text="c.volumeUnit" />
     <TextBlock :at="[14, 169.2]" size="xl" :text="c.started" />
     <Field :at="[31.5, 168.5, 40.5, 9]" :placeholder="common.timeDate" />
     <TextBlock :at="[14, 179.6, 86]" :text="c.shocked.reassess" />
     <template v-for="y in repeatBolusRows" :key="y">
       <TextBlock :at="[14, y + 0.8]" size="xl" :text="c.volume" />
-      <Field :at="[32, y, 16, 8.5]" :value="v.shockBolus" :capped="shockCap.capped" />
+      <Field :at="[32, y, 16, 8.5]" :value="v.shockBolus" :capped="!!shockMsg" />
       <TextBlock :at="[49.5, y + 0.8]" size="xl" :text="c.volumeUnit" />
       <Field :at="[55.5, y, 39.5, 8.5]" :placeholder="common.timeDate" />
     </template>
     <TextBlock :at="[14, 220.6, 86]" :text="c.shocked.escalate" />
-    <template v-if="shockCap.capped">
-      <TextBlock :at="[14, 225.6, 86]" size="xs" colour="c-cap-alert" :text="shockCap.message" />
-      <TextBlock :at="[14, 230, 86]" size="xs" :text="c.shocked.capNote" />
-    </template>
+    <TextBlock v-if="shockMsg" :at="[14, 225.6, 86]" size="xs" colour="c-cap-alert" :text="shockMsg.message" />
+    <TextBlock v-if="shockCap.capped" :at="[14, 230, 86]" size="xs" :text="c.shocked.capNote" />
 
     <!-- Non-shocked arm -->
     <ProcessBox :at="[110, 150, 87.5, 38]" />
     <TextBlock :at="[111, 151.5, 86]" :text="c.notShocked.bolus" />
-    <TextBlock :at="[111, 164.3]" size="xl" :text="c.volume" />
-    <Field :at="[130, 163.5, 19, 8.5]" :value="v.initialFluids" :capped="initialCap.capped" />
-    <TextBlock :at="[150.5, 164.3]" size="xl" :text="c.volumeUnit" />
-    <TextBlock v-if="initialCap.capped" :at="[160, 163.2, 36.5]" size="xs" colour="c-cap-alert" :text="initialCap.message" />
-    <TextBlock :at="[111, 174.3]" size="xl" :text="c.started" />
-    <Field :at="[130.5, 173.5, 39.5, 9]" :placeholder="common.timeDate" />
+    <TextBlock :at="[111, 163.3]" size="xl" :text="c.volume" />
+    <Field :at="[130, 162.5, 19, 8.5]" :value="v.initialFluids" :capped="!!initialMsg" />
+    <TextBlock :at="[150.5, 163.3]" size="xl" :text="c.volumeUnit" />
+
+    <TextBlock :at="[111, 172.3]" size="xl" :text="c.started" />
+    <Field :at="[130.5, 171.5, 39.5, 9]" :placeholder="common.timeDate" />
+    <TextBlock v-if="initialMsg" :at="[111, 181.4, 86]" size="xs" colour="c-cap-alert" :text="initialMsg.message" />
 
     <Callout :at="[106.5, 190.5, 42.5, 42.5]" :tail="{ to: [100.5, 208.5], base: [[106.5, 205], [106.5, 212]] }" :text="c.perfusionInfo" />
     <Callout :at="[161.5, 191.5, 35.5, 23.5]" size="xs" :tail="{ to: [183.5, 187.5], base: [[183, 191.5], [189, 191.5]] }" :text="c.subtractInfo" />

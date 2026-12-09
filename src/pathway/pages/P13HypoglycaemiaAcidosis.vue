@@ -19,6 +19,8 @@ import Wire from "../components/Wire.vue";
 
 const { model } = usePathway();
 const ag = c12.anionGap;
+/** +3SD weight message for the weight-based glucose bolus. */
+const wcap = model.caps.weight;
 </script>
 
 <template>
@@ -40,13 +42,14 @@ const ag = c12.anionGap;
     <!-- Flow chart 11 – hypoglycaemia -->
     <StartNode :at="[91, 16, 28, 18.5]" :text="c11.start" />
     <ProcessBox :at="[86, 41.5, 38, 15]" :text="c11.trigger" />
-    <ProcessBox :at="[13, 61, 87, 32.5]" />
+    <ProcessBox :at="[13, 61, 87, wcap.capped ? 36 : 32.5]" />
     <TextBlock :at="[13.8, 64.3, 85]" :text="c11.bolus" />
     <TextBlock :at="[13.8, 70.9]" size="xxl" :text="c11.volume" />
-    <Field :at="[34, 70, 15.5, 9]" :value="model.values.glucoseBolus" />
+    <Field :at="[34, 70, 15.5, 9]" :value="model.values.glucoseBolus" :capped="wcap.capped" />
     <TextBlock :at="[50.5, 70.9]" size="xxl" :text="c11.volumeUnit" />
     <TextBlock :at="[13.8, 80.4]" size="xxl" :text="c11.started" />
     <Field :at="[34, 80.5, 39.5, 8.5]" :placeholder="c11.startedPlaceholder" />
+    <TextBlock v-if="wcap.capped" :at="[13.8, 89.8, 85]" size="xs" colour="c-cap-alert" :text="wcap.message" />
     <ProcessBox :at="[111.5, 61, 87, 32.5]" align="left" valign="top" pad="2mm 1.5mm" size="m" :text="c11.actions" />
     <EndNode :at="[88.5, 102, 33, 12.5]" :text="c11.end" />
     <SignOff :at="[142, 97, 56.5, 22]" />
