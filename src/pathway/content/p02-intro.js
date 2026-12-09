@@ -50,7 +50,7 @@ export default {
       heading: "APPENDICES SECTION", // ICP B2: typo; appendix 4 page range
       entries: [
         ["Page 15 –", "Appendix 1 – GLASGOW COMA SCALE"], // ICP C1
-        ["Page 15 –", "Appendix 2 – ESTIMATED WEIGHT TABLE"],
+        ["Page 15 –", "Appendix 2 – WEIGHT TABLES"],
         ["Page 16 –", "Appendix 3 – MAKING UP IV FLUIDS"],
         ["Pages 16–18 –", "Appendix 4 – EXPLANATORY NOTES"],
       ],

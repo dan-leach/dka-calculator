@@ -57,7 +57,9 @@ export default {
 
   /** ICP C2 / A6: APLS 7th edition guide weights (single column); +3SD tables referenced, not reproduced. */
   weights: {
-    heading: "APPENDIX 2 - ESTIMATED WEIGHT TABLE",
+    heading: "APPENDIX 2 - WEIGHT TABLES", // DL, 09/12/2026 (was "ESTIMATED WEIGHT TABLE")
+    estimatedHeading: "Estimated weight by age",
+    plus3SDHeading: "+3SD weight tables",
     columns: ["Age", "Guide weight (kg)"],
     rows: [
       ["Birth", "3.5"],
@@ -82,6 +84,8 @@ export default {
     source: "Adapted from Advanced Paediatric Life Support, 7th edition",
     plus3SD:
       "The +3SD above the mean weight for age tables, used to limit the weight for calculations (flow chart 4), are in the full BSPED DKA guideline: {bspedGuidelines}",
+    // ICP review 09/12/2026: link and QR code to the +3SD tables page of the calculator
+    plus3SDOnline: "They can also be viewed by scanning the QR code or at:\n{plus3SDHost}",
   },
 
   ivFluids: {
@@ -164,10 +168,12 @@ export default {
         ],
         table: {
           columns: ["Age", "Initial dose (then adjust according to serum levels)"],
+          // ICP review 09/12/2026: 3-4 divided doses for all ages (guideline
+          // table updated to match, 09/12/2026)
           rows: [
-            ["Under 1 month", "1 mmol/kg/day in 1-2 divided doses"],
-            ["1 month to <5 years", "2-3 mmol/kg/day in 2-4 divided doses (maximum 48 mmol/day)"],
-            ["5 years and over", "2-3 mmol/kg/day in 2-4 divided doses (maximum 97 mmol/day)"],
+            ["Under 1 month", "1 mmol/kg/day in 3-4 divided doses"],
+            ["1 month to <5 years", "2-3 mmol/kg/day in 3-4 divided doses (maximum 48 mmol/day)"],
+            ["5 years and over", "2-3 mmol/kg/day in 3-4 divided doses (maximum 97 mmol/day)"],
           ],
         },
         after: [

@@ -20,6 +20,9 @@ import Wire from "../components/Wire.vue";
 const { model } = usePathway();
 const v = model.values;
 const shockCap = model.caps.shockBolus;
+// The shocked box grows to hold the cap message and the "4 x 500 mL < 40 mL/kg" note.
+const shockedBottom = shockCap.capped ? 238.5 : 226;
+const joinY = shockCap.capped ? 241.5 : 238;
 const initialCap = model.caps.initialFluids;
 const YES = [79.5, 141.5];
 const NO = [133.5, 141.5];
@@ -35,8 +38,8 @@ const repeatBolusRows = [188.5, 199, 209.5];
       <Wire :points="[[105, 105], [105, 114.8]]" />
       <Wire :points="[[105, 134.5], [105, 141.5], [57, 141.5], [57, 149.8]]" />
       <Wire :points="[[105, 141.5], [154, 141.5], [154, 149.8]]" />
-      <Wire :points="[[57, 226], [57, 238], [154, 238], [154, 188]]" :arrow="false" />
-      <Wire :points="[[105, 238], [105, 244.8]]" />
+      <Wire :points="[[57, shockedBottom], [57, joinY], [154, joinY], [154, 188]]" :arrow="false" />
+      <Wire :points="[[105, joinY], [105, 244.8]]" />
       <Wire :points="[[75, 266.5], [75, 272.8]]" />
       <Wire :points="[[62.5, 282], [46.7, 282]]" />
       <Wire :points="[[87.5, 282], [102.3, 282]]" />
@@ -76,7 +79,7 @@ const repeatBolusRows = [188.5, 199, 209.5];
     <PathHighlight v-if="!model.blank" :at="[shockTag[0] - 8.5, shockTag[1] - 8, 17, 16]" />
 
     <!-- Shocked arm -->
-    <ProcessBox :at="[13, 150, 88, 76]" />
+    <ProcessBox :at="[13, 150, 88, shockedBottom - 150]" />
     <TextBlock :at="[14, 152.5, 86]" :text="c.shocked.bolus" />
     <TextBlock :at="[14, 159.8]" size="xl" :text="c.volume" />
     <Field :at="[32, 159, 16, 8.5]" :value="v.shockBolus" :capped="shockCap.capped" />
@@ -91,7 +94,10 @@ const repeatBolusRows = [188.5, 199, 209.5];
       <Field :at="[55.5, y, 39.5, 8.5]" :placeholder="common.timeDate" />
     </template>
     <TextBlock :at="[14, 220.6, 86]" :text="c.shocked.escalate" />
-    <TextBlock v-if="shockCap.capped" :at="[13, 226.6, 43]" colour="c-cap-alert" :text="shockCap.message" />
+    <template v-if="shockCap.capped">
+      <TextBlock :at="[14, 225.6, 86]" size="xs" colour="c-cap-alert" :text="shockCap.message" />
+      <TextBlock :at="[14, 230, 86]" size="xs" :text="c.shocked.capNote" />
+    </template>
 
     <!-- Non-shocked arm -->
     <ProcessBox :at="[110, 150, 87.5, 38]" />

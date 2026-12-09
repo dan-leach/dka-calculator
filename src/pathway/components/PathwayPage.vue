@@ -1,3 +1,8 @@
+<script>
+/** Per-page arrowhead marker ids (see below). */
+let markerSeq = 0;
+</script>
+
 <script setup>
 /**
  * One printed A4 page of the care pathway.
@@ -11,7 +16,7 @@
  * - `landscape` pages are laid out at 297 x 210 mm and rotated onto a portrait
  *   sheet, so every browser prints them the same way.
  */
-import { computed } from "vue";
+import { computed, provide } from "vue";
 import { usePathway } from "../lib/context.js";
 import RunningHeader from "./RunningHeader.vue";
 
@@ -32,6 +37,13 @@ const props = defineProps({
 const ctx = usePathway();
 const w = computed(() => (props.landscape ? 297 : 210));
 const h = computed(() => (props.landscape ? 210 : 297));
+
+// Each page gets its own arrowhead marker id. With one shared id, every
+// <Wire> used the first marker in the document; when the screen and print
+// copies are both rendered and the first is hidden (display: none), the
+// marker is not drawn and the arrowheads disappear from the print.
+const arrowId = `pw-arrow-${++markerSeq}`;
+provide("pwArrowId", arrowId);
 </script>
 
 <template>
@@ -56,7 +68,7 @@ const h = computed(() => (props.landscape ? 210 : 297));
       >
         <defs>
           <marker
-            id="pw-arrow"
+            :id="arrowId"
             viewBox="0 0 10 10"
             refX="9"
             refY="5"

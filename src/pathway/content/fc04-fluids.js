@@ -16,9 +16,11 @@ export default {
     "Use the actual weight, up to a **maximum of +3SD above the mean weight for age**,\nfor fluid, insulin and all other weight-based calculations (+3SD tables: see appendix 2, page 15).\nMonitor closely for fluid overload, especially in significantly overweight or obese children.",
   severityQuestion: "Decide DKA\nseverity",
   severity: {
-    severe: "pH <7.1 and/or bicarb. <5\nSEVERE DKA",
-    moderate: "pH 7.1-7.19 and/or bicarb. <10\nMODERATE DKA",
-    mild: "pH 7.2-7.29 and/or bicarb. <15\nMILD DKA",
+    // ICP review 09/12/2026: bicarbonate shown as a range, like pH; spaced
+    // ranges and bicarbonate units (DL, 09/12/2026)
+    severe: "pH <7.1 and/or bicarb. <5mmol/L\nSEVERE DKA",
+    moderate: "pH 7.1 - 7.19 and/or bicarb. 5 - 9.9mmol/L\nMODERATE DKA",
+    mild: "pH 7.2 - 7.29 and/or bicarb. 10 - 14.9mmol/L\nMILD DKA",
   },
   dehydration: { severe: "Assume 10%\ndehydration", moderateMild: "Assume 5%\ndehydration" },
   // ICP B19: guideline 5.2.2

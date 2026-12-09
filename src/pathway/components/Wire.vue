@@ -4,7 +4,7 @@
  * `points` is a list of [x, y] page coordinates in mm; an arrowhead is drawn
  * at the last point unless `arrow` is false.
  */
-import { computed } from "vue";
+import { computed, inject } from "vue";
 
 const props = defineProps({
   points: {
@@ -17,13 +17,15 @@ const props = defineProps({
   width: { type: Number, default: null },
 });
 const d = computed(() => props.points.map((p) => p.join(",")).join(" "));
+/** The enclosing page's marker (PathwayPage.vue). */
+const marker = `url(#${inject("pwArrowId", "pw-arrow")})`;
 </script>
 
 <template>
   <polyline
     :points="d"
-    :marker-end="arrow ? 'url(#pw-arrow)' : null"
-    :marker-start="startArrow ? 'url(#pw-arrow)' : null"
+    :marker-end="arrow ? marker : null"
+    :marker-start="startArrow ? marker : null"
     :stroke-width="width"
     stroke-linejoin="round"
   />

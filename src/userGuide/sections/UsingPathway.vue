@@ -30,7 +30,7 @@
     </li>
     <li>
       <strong>Appendices</strong> (blue side borders, pages 15 to 18): Glasgow
-      coma scale, estimated weight table, making up IV fluids, and explanatory
+      coma scale, weight tables, making up IV fluids, and explanatory
       notes.
     </li>
   </ul>

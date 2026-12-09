@@ -17,6 +17,14 @@ const DECISION_W = 25;
 const END_W = 34.5;
 const cx = (x) => x + DECISION_W / 2;
 const noTags = [41.2, 86.5, 125.5, 173];
+
+// The three main boxes (mm). Text enlarged to use the space freed when the
+// medical reviews content was shortened (DL, 09/12/2026).
+const NURSE_BOTTOM = 66.3;
+const OBS_TOP = 71.3;
+const OBS_BOTTOM = 133.2;
+const MED_TOP = 138.2;
+const MED_BOTTOM = 220.5;
 </script>
 
 <template>
@@ -24,9 +32,9 @@ const noTags = [41.2, 86.5, 125.5, 173];
     <template #wires>
       <Wire :points="[[87, 31.5], [87, 33.3], [123, 33.3], [123, 31.5]]" :arrow="false" />
       <Wire :points="[[105, 33.3], [105, 39.3]]" />
-      <Wire :points="[[105, 57], [105, 63.3]]" />
-      <Wire :points="[[105, 114.5], [105, 120.3]]" />
-      <Wire :points="[[105, 219], [105, 225.3]]" />
+      <Wire :points="[[105, NURSE_BOTTOM], [105, OBS_TOP - 0.2]]" />
+      <Wire :points="[[105, OBS_BOTTOM], [105, MED_TOP - 0.2]]" />
+      <Wire :points="[[105, MED_BOTTOM], [105, 225.3]]" />
       <Wire :points="[[58, 232], [27.5, 232], [27.5, 243.3]]" />
       <Wire v-for="(x, i) in CHECK_X.slice(0, 3)" :key="'h' + i" :points="[[x + DECISION_W, 252.5], [CHECK_X[i + 1], 252.5]]" />
       <Wire :points="[[158.5, 252.5], [184.5, 252.5], [184.5, 272.3]]" />
@@ -36,11 +44,11 @@ const noTags = [41.2, 86.5, 125.5, 173];
     <StartNode :at="[73, 12.5, 28, 19]" :text="c.startFromInsulin" />
     <StartNode :at="[109, 12.5, 28, 19]" :text="c.startFromOngoing" />
 
-    <ProcessBox :at="[10, 39.5, 131, 21.5]" align="left" valign="top" pad="0.8mm 1mm" :text="c.nursing" />
+    <ProcessBox :at="[10, 39.5, 131, NURSE_BOTTOM - 39.5]" align="left" valign="top" pad="0.8mm 1mm" class="nursing" :text="c.nursing" />
     <Callout :at="[146, 28, 55.5, 32]" :tail="{ to: [141, 48.5], base: [[146, 42.5], [146, 48]] }" :text="c.picuInfo" />
 
-    <ProcessBox :at="[10, 63.5, 190, 51]" align="left" valign="top" class="list" pad="0.6mm 1mm" :text="c.observations" />
-    <ProcessBox :at="[10, 120.5, 190, 98.5]" align="left" valign="top" class="list" pad="0.6mm 1mm" :text="c.medical" />
+    <ProcessBox :at="[10, OBS_TOP, 190, OBS_BOTTOM - OBS_TOP]" align="left" valign="top" class="list" pad="0.6mm 1mm" :text="c.observations" />
+    <ProcessBox :at="[10, MED_TOP, 190, MED_BOTTOM - MED_TOP]" align="left" valign="top" class="list" pad="0.6mm 1mm" :text="c.medical" />
 
     <ProcessBox :at="[58, 225.5, 94, 14.5]" size="m" :text="c.review" />
 
@@ -55,7 +63,11 @@ const noTags = [41.2, 86.5, 125.5, 173];
 </template>
 
 <style scoped>
-.list {
+/* .pw-box raises specificity above the box's own size class (.pathway .fs-s) */
+.pw-box.nursing {
+  font-size: 8.5pt;
+}
+.pw-box.list {
   font-size: var(--fs-m);
   line-height: 1.2;
 }

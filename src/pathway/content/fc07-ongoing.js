@@ -21,9 +21,10 @@ export default {
     text: "**Change the fluid to contain 5% Glucose**\ne.g. 0.9% Sodium Chloride + 5% Glucose + 20mmol Potassium Chloride in 500mL",
     when: "Time / Date\nfluids changed\nto contain glucose:",
   },
-  // ICP B38: guideline 10.1.3 ("if for any reason…"); rates above 0.1 no longer mentioned (B24)
+  // ICP B38: guideline 10.1.3 ("if for any reason…"); rates above 0.1 no longer mentioned (B24).
+  // ICP review 09/12/2026: "use 500mL…" -> "e.g. 500mL…"
   higherRateInfo:
-    "If for any reason it is felt necessary to maintain the insulin infusion rate at 0.1 Units/kg/hour, change the fluid to contain 10% Glucose rather than 5% Glucose, in order to prevent hypoglycaemia (use 500mL bags of 0.9% Sodium Chloride with 10% Glucose and 20mmol Potassium Chloride in 500mL).",
+    "If for any reason it is felt necessary to maintain the insulin infusion rate at 0.1 Units/kg/hour, change the fluid to contain 10% Glucose rather than 5% Glucose, in order to prevent hypoglycaemia (e.g. 500mL bags of 0.9% Sodium Chloride with 10% Glucose and 20mmol Potassium Chloride in 500mL).",
   preparingInfo: "For guidance on preparing glucose containing fluids refer to appendix 3, page 16.",
   continueInsulin:
     "**Continue the insulin infusion at 0.05 Units/kg/hour**\ni.e. reduce the rate from 0.1 Units/kg/hour if this rate was required prior to this point",
@@ -44,7 +45,7 @@ export default {
     timing: "Start **rapid-acting** subcutaneous insulin **at least** 30 minutes before stopping intravenous insulin.",
     // ICP B40: guideline 10.3.2 and 10.3.4
     ivFluids: "**Do not stop IV fluids while IV insulin is running.**",
-    longActing: "Children on injections (MDI) should have had their long-acting insulin before IV insulin is stopped.",
+    longActing: "Children going onto injections (MDI) should have had long-acting insulin before IV insulin is stopped.", // ICP review 09/12/2026
     scStarted: "Time / Date\nSC insulin\nstarted:",
     ivStopped: "Time / Date\nIV insulin\nstopped:",
     regimen:

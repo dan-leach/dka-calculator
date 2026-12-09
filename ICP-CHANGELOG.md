@@ -52,6 +52,19 @@ Changes from v1.7, in line with the 2026 guideline:
   - potassium concentration for gastric losses.
 - Typos corrected.
 
+### Changes from the ICP review meeting (09/12/2026)
+
+Agreed at a review of the v2.0 draft by Dan Leach, Neil Wright, James Law and Paddy Robinson. Recorded in section E of the ICP review document.
+
+- **Flow chart 2:** "central" and "peripheral" in bold in the signs of shock box. When the shock bolus is limited to 500 mL, a bold note under "If still shocked…" says that 4 boluses of 500 mL are less than 40 mL/kg for the patient and that more boluses may be needed to reach 40 mL/kg.
+- **Flow chart 4:** bicarbonate ranges shown for moderate (5 - 9.9mmol/L) and mild (10 - 14.9mmol/L) DKA, as for pH; ranges spaced and bicarbonate units added (DL, 09/12/2026).
+- **Flow chart 5:** the insulin rate of 0.05 Units/kg/hour is printed, not an entry box. The enteral potassium box says this is in addition to the standard potassium in the DKA IV fluids.
+- **Flow chart 7:** "use 500mL bags…" now "e.g. 500mL bags…"; "Children going onto injections (MDI) should have had long-acting insulin before IV insulin is stopped."
+- **Flow chart 9:** "Preferred" and "Alternative" are labels on the arrows to hypertonic saline and mannitol.
+- **Flow chart 12:** "If ketones are not falling within 6-8 hours…".
+- **Appendix 4 (phosphate):** oral phosphate in 3-4 divided doses for all age groups (previously 1-2 under 1 month and 2-4 otherwise); the guideline's table has been updated to match.
+- **Appendix 2:** retitled "WEIGHT TABLES", with headings "Estimated weight by age" and "+3SD weight tables" (DL, 09/12/2026); link and QR code to the +3SD weight tables on the DKA Calculator website (dka-calculator.co.uk/plus3SDtables), drawn from the same values the calculator uses.
+
 ## Overview algorithm Version 3 (draft, 03/12/2026) – 2026 guideline
 
 Built as HTML from this repository (`src/algorithm/`). Still one page.
@@ -64,6 +77,7 @@ Built as HTML from this repository (`src/algorithm/`). Still one page.
 - **Persisting acidosis:** "consider restarting protocol" removed; consider increasing insulin to 0.1 Units/kg/hour.
 - **Hypoglycaemia:** threshold 3.9 mmol/L or below.
 - **Resolution:** wording matches the guideline; rapid-acting SC insulin at least 30 minutes before stopping IV insulin (pumps at least 60 minutes); do not stop IV fluids while IV insulin is running.
+- **Layout (09/12/2026):** arrowheads restored on the connectors; "Yes" and "No" moved clear of the signs of shock pointer; boxes resized to fit their text.
 
 ## ICP v1.7 (December 2025)
 

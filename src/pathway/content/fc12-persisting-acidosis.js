@@ -10,7 +10,7 @@ export default {
   notImproving: "Acidosis, ketones or clinical\nstatus not improving as expected",
   checkLines: "Check infusion lines, and the\ncalculation and dose of insulin",
   // ICP B61: guideline 11.4.2 / 9.3.3
-  increaseInsulin: "If ketones are not falling, consider increasing the insulin rate to 0.1 Units/kg/hour",
+  increaseInsulin: "If ketones are not falling within 6-8 hours, consider increasing the insulin rate to 0.1 Units/kg/hour", // ICP review 09/12/2026: "within 6-8 hours"
   anionGapInfo: {
     ul: [
       "Consideration should be given to calculating the anion gap",

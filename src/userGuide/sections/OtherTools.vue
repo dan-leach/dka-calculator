@@ -45,7 +45,8 @@ const config = inject("config");
     A printable care pathway without pre-filled details or calculations,
     linked from the start page, for use if the calculator is unavailable. All
     calculations must then be done by hand following the guideline (the +3SD
-    weight tables are in the full guideline). Add the episode to the audit
+    weight tables are in the full guideline and on the
+    <RouterLink to="/plus3SDtables">+3SD weight tables</RouterLink> page). Add the episode to the audit
     afterwards (see <RouterLink to="/user-guide/retrospective-episode">Adding
     an episode retrospectively</RouterLink>).
   </p>

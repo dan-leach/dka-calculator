@@ -84,6 +84,7 @@ function documentParts(config) {
     bspedGuidelines: config.organisations.bsped.dkaGuidelines,
     ispad: config.organisations.ispad || DEFAULT_ISPAD_URL,
     sodiumOsmo: config.client?.sodiumOsmoUrl || `${clientUrl}/sodium-osmo`,
+    plus3SD: `${clientUrl}/plus3SDtables`,
   };
   const icpMonthYear = config.icp.lastUpdated ? monthYear(config.icp.lastUpdated) : "";
   return {
@@ -95,6 +96,7 @@ function documentParts(config) {
       bspedGuidelines: links.bspedGuidelines,
       bspedGuidelinesHost: stripScheme(links.bspedGuidelines),
       sodiumOsmoHost: stripScheme(links.sodiumOsmo),
+      plus3SDHost: stripScheme(links.plus3SD),
       ispad: links.ispad,
       icpVersion: config.icp.version,
       icpMonthYear,

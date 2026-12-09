@@ -41,6 +41,10 @@ const config = inject("config");
     <li>
       The limit comes from the guideline's +3SD weight-for-age tables, using
       the row for the patient's age (rounded down to the nearest half year).
+      The tables can be viewed on the
+      <RouterLink to="/plus3SDtables">+3SD weight tables</RouterLink> page,
+      which is also linked (with a QR code) from appendix 2 of the care
+      pathway.
     </li>
     <li>
       A heavier weight is accepted. The clinical details form shows

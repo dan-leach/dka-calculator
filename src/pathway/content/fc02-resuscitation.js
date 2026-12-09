@@ -29,12 +29,12 @@ export default {
     "More reliable signs of shock in DKA:",
     {
       ul: [
-        "Low volume pulses, prolonged central capillary refill",
+        "Low volume pulses, prolonged **central** capillary refill", // ICP review 09/12/2026: bold
         "Low or falling blood pressure",
         "Reduced conscious level, significantly raised lactate",
       ],
     },
-    "Tachycardia, prolonged peripheral capillary refill and mottling are common in DKA without shock.",
+    "Tachycardia, prolonged **peripheral** capillary refill and mottling are common in DKA without shock.", // ICP review 09/12/2026: bold
   ],
   // ICP B7: new alert on flow chart 2 (guideline 3.1)
   criticalCareWarning: [
@@ -55,6 +55,10 @@ export default {
     bolus: "Shocked patients: 10 mL/kg bolus (maximum 500 mL) of isotonic crystalloid (balanced fluids preferred) over 15 minutes",
     reassess: "Reassess: if still shocked further boluses of 10 mL/kg (maximum 500 mL each, up to a total of 40 mL/kg) may be given",
     escalate: "If still shocked consider inotropes and critical care escalation",
+    // ICP review 09/12/2026: shown only when the shock bolus is limited to 500 mL (guideline 3.4.4).
+    // Supersedes ICP B12 "Don't add the over-50 kg note".
+    capNote:
+      "**4 boluses of 500 mL are less than 40 mL/kg for this patient: additional boluses may be needed to reach 40 mL/kg.**",
   },
   notShocked: {
     // ICP B13: "initial fluids" (not "bolus"), maximum 1000 mL, isotonic crystalloid

@@ -15,8 +15,10 @@ export default {
     "If potassium <3.0mmol/L defer insulin until potassium ≥3.0mmol/L. This may need a high concentration of potassium in IV fluids, requiring a central line.",
   // ICP B23: early enteral potassium (guideline 6.3.2), placed on flow chart 5
   enteralPotassiumInfo:
-    "If potassium <4.0mmol/L and the child or young person can take enteral medication, start enteral potassium at 2mmol/kg/day in divided doses (adjust to tolerance and potassium levels).",
-  calc: { label: "Insulin hourly  =\nrate", perKg: "Units/kg\n/hour", times: "×", kg: "kg", equals: "=", unit: "Units\n/hour" },
+    // ICP review 09/12/2026: second sentence added
+    "If potassium <4.0mmol/L and the child or young person can take enteral medication, start enteral potassium at 2mmol/kg/day in divided doses (adjust to tolerance and potassium levels). This is in addition to the standard potassium in the DKA IV fluids.",
+  // ICP review 09/12/2026: fixed 0.05 Units/kg/hour printed as text, not an entry box
+  calc: { label: "Insulin hourly  =\nrate", rate: "0.05", perKg: "Units/kg\n/hour", times: "×", kg: "kg", equals: "=", unit: "Units\n/hour" },
   // ICP B24: 0.05 Units/kg/hour for all; 0.1 only if ketosis fails to resolve; weight limited to +3SD
   rateInfo:
     "Start insulin at 0.05 Units/kg/hour in all cases. Use 0.1 Units/kg/hour only if ketosis fails to resolve (see flow chart 12); rates above 0.1 Units/kg/hour should not routinely be used. Use the weight limited to +3SD for age (flow chart 4).",
@@ -45,7 +47,6 @@ export default {
   end: "Go to flow chart 6\nMONITORING &\nREVIEWS\nPage 8", // typo corrected (was "MONTORING")
   /** Blank ICP only: hints and worked example (from the blank v1.7 PDF; rate updated, ICP B24). */
   blank: {
-    perKg: "0.05",
     weight: "Patient weight",
     example: "e.g. 22kg × 0.05 Units/kg/hour = 1.1 Units/hour",
   },

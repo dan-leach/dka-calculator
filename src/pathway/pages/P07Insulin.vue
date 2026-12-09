@@ -58,7 +58,8 @@ const tag = model.branch.preExistingDiabetes ? YES : NO;
     <ProcessBox :at="[5, 63.5, 200, 28.5]" />
     <ProcessBox :at="[13, 66, 184, 23]" variant="sheet" />
     <TextBlock :at="[15.5, 70.6]" size="xxl" :text="c.calc.label" />
-    <Field variant="calc" :at="[53.5, 69.5, 23, 13]" :value="v.insulinPerKg" :placeholder="b.perKg" />
+    <!-- ICP review 09/12/2026: fixed rate printed as text (like "÷ 48 hours" on flow chart 4) -->
+    <TextBlock :at="[53.5, 72.3, 23]" align="center" size="xxl" :text="c.calc.rate" />
     <TextBlock :at="[77.5, 70.6]" size="xxl" :text="c.calc.perKg" />
     <TextBlock :at="[98, 72.3]" size="xxl" :text="c.calc.times" />
     <Field variant="calc" :at="[101.5, 69.5, 30.5, 13]" :value="v.weightUsed" :capped="cap.capped" :placeholder="b.weight" />

@@ -23,9 +23,9 @@ const blank = model.blank;
 
 // Severity option boxes: [x, y, w, h]
 const SEV = {
-  severe: [71.6, 43.9, 50.9, 9.5],
-  moderate: [71.6, 56.3, 50.9, 9.3],
-  mild: [71.6, 68.6, 50.9, 9.3],
+  severe: [62, 43.9, 60.5, 9.5],
+  moderate: [62, 56.3, 60.5, 9.3],
+  mild: [62, 68.6, 60.5, 9.3],
 };
 // No severity on the blank ICP (no highlight drawn).
 const sel = SEV[model.branch.severity] || SEV.severe;
@@ -40,8 +40,8 @@ const ROW = { x: 13.5, w: 184.5 };
     <template #wires>
       <Wire :points="[[36.3, 39], [36.3, 50.8]]" />
       <Wire :points="[[49, 61], [55.5, 61]]" :arrow="false" />
-      <Wire :points="[[71.6, 48.6], [55.5, 48.6], [55.5, 73.2], [71.6, 73.2]]" :arrow="false" />
-      <Wire :points="[[55.5, 61], [71.6, 61]]" :arrow="false" />
+      <Wire :points="[[62, 48.6], [55.5, 48.6], [55.5, 73.2], [62, 73.2]]" :arrow="false" />
+      <Wire :points="[[55.5, 61], [62, 61]]" :arrow="false" />
       <Wire :points="[[122.5, 48.6], [134, 48.6]]" />
       <Wire :points="[[122.5, 61], [128.3, 61], [128.3, 73.2], [122.5, 73.2]]" :arrow="false" />
       <Wire :points="[[128.3, 67.3], [134, 67.3]]" />

@@ -37,15 +37,18 @@ export default {
   ],
   // ICP B50: hypertonic saline preferred, 3 mL/kg; mannitol 0.5–1 g/kg (no strength stated) as the
   // alternative; do not delay to source either (guideline 11.1.5–11.1.7)
+  // ICP review 09/12/2026: "preferred" / "alternative" moved onto the arrows to each option
+  preferred: "Preferred",
+  alternative: "Alternative",
   treat: "Treat immediately.\nDo not delay to source either\noption: give what is available",
   hypertonicSaline: {
-    name: "**Hypertonic saline 2.7% or 3%**\n(preferred)",
+    name: "**Hypertonic saline 2.7% or 3%**",
     dose: "**3 mL/kg over 10-15 minutes**",
     amount: "Volume:",
     unit: "mL",
   },
   mannitol: {
-    name: "**Mannitol** (alternative)",
+    name: "**Mannitol**",
     dose: "**0.5 - 1 g/kg over 10-15 minutes**",
     when: "If hypertonic saline is not immediately available, or if advised by critical care",
     amount: "Dose:",

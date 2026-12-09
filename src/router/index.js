@@ -16,6 +16,7 @@
  *   /privacy-policy            Privacy policy (fetches config independently)
  *   /overview-algorithm        One-page overview algorithm (view and print)
  *   /user-guide/:section       User guide, one section at a time
+ *   /plus3SDtables             +3SD weight-for-age tables (care pathway appendix 2 QR code)
  *
  * Retrospective audit flow:
  *   /form-retrospective-start  Form 8/9 — lookup or create a retrospective record
@@ -101,6 +102,16 @@ const router = createRouter({
       name: "privacy-policy",
       component: () => import("../views/PrivacyPolicy.vue"),
       beforeEnter: async (to, from) => {
+        await fetchConfig();
+      },
+    },
+    {
+      // Linked (with a QR code) from appendix 2 of the care pathway; the URL
+      // is printed on paper copies, so keep it stable.
+      path: "/plus3SDtables",
+      name: "plus3SD-tables",
+      component: () => import("../views/Plus3SDTables.vue"),
+      beforeEnter: async () => {
         await fetchConfig();
       },
     },

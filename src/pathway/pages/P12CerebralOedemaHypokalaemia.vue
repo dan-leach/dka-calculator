@@ -16,6 +16,7 @@ import TextBlock from "../components/TextBlock.vue";
 import Field from "../components/Field.vue";
 import SignOff from "../components/SignOff.vue";
 import Wire from "../components/Wire.vue";
+import PathLabel from "../components/PathLabel.vue";
 
 const { model } = usePathway();
 const v = model.values;
@@ -51,18 +52,20 @@ const rr = c9.restrictedRate;
       :text="c9.lateSigns"
     />
     <ProcessBox :at="[80, 64.5, 50, 14]" size="xs" class="dense" bold :text="c9.treat" />
+    <PathLabel :at="[55.5, 71.5]" :text="c9.preferred" />
+    <PathLabel :at="[153.5, 71.5]" :text="c9.alternative" />
 
-    <!-- Hypertonic saline (preferred) -->
+    <!-- Hypertonic saline -->
     <ProcessBox :at="[6, 80, 51, 39]" />
     <TextBlock :at="[6, 81.5, 51]" align="center" size="m" :text="hs.name" />
-    <TextBlock :at="[6, 91, 51]" align="center" :text="hs.dose" />
+    <TextBlock :at="[6, 87.5, 51]" align="center" :text="hs.dose" />
     <TextBlock :at="[7.5, 97.6]" size="l" :text="hs.amount" />
     <Field :at="[24, 96.5, 18, 8]" :value="v.hypertonicSaline" />
     <TextBlock :at="[43, 97.6]" size="l" :text="hs.unit" />
     <TextBlock :at="[7, 108.2]" :text="c9.treatmentStarted" />
     <Field :at="[25, 107.8, 25.5, 10]" class="two-line" :placeholder="c9.timeDatePlaceholder" placeholder-size="m" />
 
-    <!-- Mannitol (alternative) -->
+    <!-- Mannitol -->
     <ProcessBox :at="[150.5, 80, 53.5, 39]" />
     <TextBlock :at="[150.5, 81.3, 53.5]" align="center" size="m" :text="mn.name" />
     <TextBlock :at="[150.5, 86, 53.5]" align="center" :text="mn.dose" />

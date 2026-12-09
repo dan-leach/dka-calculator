@@ -112,6 +112,27 @@ Where to look:
 | C9 | HHS wording; consultant paediatrician on duty | Done (confirmed 06/12/2026) | `appendices.js` "Other complications" ("ketosis in type 2 diabetes" also removed, to match guideline 11.7.3) |
 | C10 | Hyperchloraemia, albumin, bicarbonate, oral fluids | No change | ("nausea of vomiting" typo corrected) |
 
+## ICP – E. Review meeting (09/12/2026)
+
+Review of the v2.0 draft by Dan Leach, Neil Wright, James Law and Paddy Robinson; decisions recorded in section E of the ICP review document. Each change is marked "ICP review 09/12/2026" in the content files.
+
+| # | Change | Status | Where |
+| -- | ------ | ------ | ----- |
+| E1 | FC2: "central" and "peripheral" in bold (signs of shock) | Done | `fc02-resuscitation.js` `shockSigns` |
+| E2 | FC2: bold note when the shock bolus is limited to 500 mL (4 × 500 mL < 40 mL/kg; more boluses may be needed). Replaces B12 "Don't add the over-50 kg note" | Done | `fc02-resuscitation.js` `shocked.capNote`; `P04Resuscitation.vue` (box grows only when limited) |
+| E3 | FC4: bicarbonate ranges for moderate (5-9.9) and mild (10-14.9). Follow-up (DL, 09/12/2026): ranges spaced ("7.1 - 7.19") and bicarbonate units (mmol/L) added | Done | `fc04-fluids.js` `severity`; severity boxes widened in `P06Fluids.vue` |
+| E4 | FC5: fixed 0.05 Units/kg/hour as text, no entry box | Done | `fc05-insulin.js` `calc.rate`; `P07Insulin.vue` |
+| E5 | FC5: enteral potassium is in addition to the potassium in the IV fluids | Done | `fc05-insulin.js` `enteralPotassiumInfo` |
+| E6 | FC7: "use 500mL…" → "e.g. 500mL…" | Done | `fc07-ongoing.js` `higherRateInfo` |
+| E7 | FC7: "Children going onto injections (MDI) should have had long-acting insulin before IV insulin is stopped" | Done | `fc07-ongoing.js` `switchToSc.longActing` |
+| E8 | FC9: "Preferred" / "Alternative" on the arrows | Done | `fc09-cerebral-oedema.js`; `P12CerebralOedemaHypokalaemia.vue` |
+| E9 | FC12: "within 6-8 hours" | Done | `fc12-persisting-acidosis.js` `increaseInsulin` |
+| E10 | Appendix 2: link and QR code to `/plus3SDtables`; new page showing the +3SD tables from `config.weightLimits3SD` | Done | `appendices.js` `weights.plus3SDOnline`; `P15AppendixGcsWeight.vue`; `src/views/Plus3SDTables.vue`; route in `src/router/index.js`. Follow-up (DL, 09/12/2026): appendix retitled "WEIGHT TABLES" (also on the contents page), headings "Estimated weight by age" and "+3SD weight tables", source line under the estimated weight table |
+
+| E11 | Appendix 4, phosphate dosing table: 3-4 divided doses for all age groups (previously 1-2 under 1 month; 2-4 for 1 month and over). Guideline table updated to match (DL, 09/12/2026) | Done | `appendices.js` "Phosphate" `table` |
+
+Checked: the 74 values on `/plus3SDtables` (from the local API config) match guideline 13.6 tables 1 and 2. Ages are shown as "1 year" where the guideline has "1 years".
+
 Other corrections made at the same time (typos only): "MONTORING" (FC5), "may repeated" (FC9, wording replaced by B51), "hemodynamic" → "haemodynamic" (FC13), "ml" → "mL" (FC2, FC11).
 
 ---
