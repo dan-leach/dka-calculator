@@ -1,4 +1,11 @@
 <script setup>
+/*
+ * PrivacyPolicy.vue
+ * Displays the application privacy policy. The main body text is static; the
+ * per-field breakdown is generated dynamically from each input's `privacyLabel`
+ * / `privacyInfo` properties so that the policy stays in sync with the data
+ * model automatically.
+ */
 import router from "../router";
 import { data } from "../assets/data.js";
 

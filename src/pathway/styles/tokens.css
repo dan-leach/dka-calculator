@@ -1,0 +1,96 @@
+/**
+ * DESIGN TOKENS — the single source of truth for every colour, font and
+ * spacing value used by the care pathway pages.
+ *
+ * Components must reference these variables rather than hard-coding values.
+ * Colours were sampled from the Lucidchart exports of ICP v1.7 so the HTML
+ * pages match the printed charts clinicians are already familiar with.
+ *
+ * Tokens are scoped to `.pathway` so they cannot leak into the rest of the app
+ * (Bootstrap etc.).
+ */
+.pathway {
+  /* ── Node and callout colours ─────────────────────────────────────── */
+  --c-node-green: #00ff2e; /* start ("From…") pentagons and "Go to…" pills */
+  --c-node-alert-fill: #ff8080; /* "Go to" pills that lead to a complication */
+  --c-node-alert-border: #ff0000;
+  --c-decision: #fcc438; /* amber decision diamonds */
+  --c-process: #e5e5e5; /* grey process boxes and panels */
+  --c-process-border: #9a9a9a; /* outline on grouped form panels */
+  --c-info-fill: #c1e4f7; /* light-blue information bubbles */
+  --c-info-border: #0c7cba;
+  --c-info-icon: #32a5df;
+  --c-warning-fill: #ff8080; /* red warning bubbles */
+  --c-warning-border: #ff0000;
+  --c-warning-icon: #fdc51f; /* amber warning triangle */
+  --c-option: #ffffff; /* white option boxes inside decision branches */
+  --c-option-border: #000000;
+
+  /* ── Form elements ────────────────────────────────────────────────── */
+  --c-field: #ffffff;
+  --c-field-border: #d9d9d9;
+  --c-field-calc-border: #000000; /* bordered boxes holding calculated values */
+  --c-field-key-border: #ff0000; /* the final value a clinician acts on */
+  --c-placeholder: #c7c7c7;
+  --c-checkbox-border: #7f7f7f;
+  --c-signoff-rule: #a5a5a5;
+
+  /* ── Text and lines ───────────────────────────────────────────────── */
+  --c-text: #000000;
+  --c-connector: #000000;
+  --c-path-highlight: #00ff2e; /* box drawn around the branch that applies */
+  --c-cap-alert: #ff0000; /* asterisk + message when a value is capped */
+  --c-link: #0563c1; /* web address on the blank ICP title page */
+  --c-pending-bg: #fff176; /* undecided clinical item (must not reach production) */
+  --c-pending-border: #d50000;
+  --c-watermark: rgba(255, 0, 0, 0.3);
+
+  /* ── Section borders (one token per page via `section` prop) ──────── */
+  --c-border-main: #00ff2e;
+  --c-border-complications: #ff0000;
+  --c-border-appendix: #00b0f0;
+
+  /* ── Page-specific accents ────────────────────────────────────────── */
+  --c-title-check-border: #fffb00; /* "values used" box on the title page */
+  --c-audit-pill: #0c7cba;
+  --c-table-header: #cccccc;
+  --c-table-band: #e5e5e5;
+
+  /* ── Typography ───────────────────────────────────────────────────── */
+  --font-chart: Arial, "Liberation Sans", Helvetica, sans-serif;
+  --font-data: Roboto, Arial, "Liberation Sans", Helvetica, sans-serif;
+  /* Calibrated against the ICP v1.7 exports (see dev overlay preview). */
+  --fs-xxs: 5.5pt;
+  --fs-xs: 7.6pt;
+  --fs-s: 8pt; /* default chart text */
+  --fs-m: 9.5pt;
+  --fs-l: 11pt;
+  --fs-xl: 13.5pt;
+  --fs-xxl: 15pt;
+  --fs-data: 12pt; /* values entered by the clinician (initial values, dates) */
+  --fs-calc: 18pt; /* pre-filled calculated values */
+  --fs-header: 10pt; /* running header */
+  --fs-appendix: 10pt; /* appendix body text */
+  --fs-appendix-heading: 12pt;
+  --fs-display: 50pt;
+  --lh-tight: 1.1;
+  --lh-body: 1.2;
+
+  /* ── Geometry ─────────────────────────────────────────────────────── */
+  --page-w: 210mm;
+  --page-h: 297mm;
+  --page-border-w: 5mm;
+  --pad-box: 0.8mm 1.2mm;
+  --radius-box: 1.2mm;
+  --radius-field: 1.4mm;
+  --radius-option: 1mm;
+  /* Line widths are whole CSS pixels: Chrome rounds border widths down to
+     whole pixels, so a 0.5 mm (1.89 px) border would print at 1 px while an
+     SVG stroke of the same nominal width would not. 1 px = 0.2646 mm. */
+  --stroke-box: 1px;
+  --stroke-callout: 2px; /* keep in step with STROKE in Callout.vue */
+  --stroke-alert-node: 2px;
+  --stroke-path-highlight: 3.5mm;
+  --icon-size: 5mm;
+  --checkbox-size: 4.6mm;
+}

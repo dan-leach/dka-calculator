@@ -1,3 +1,11 @@
+/**
+ * @file api.js
+ * Thin wrapper around the Fetch API for communicating with the DKA Calculator
+ * backend. All requests are POST, sent as JSON, and subject to a configurable
+ * timeout. Errors (timeout, network failure, or a non-2xx HTTP status) are
+ * normalised into a consistent `[{ msg }]` array and re-thrown so callers can
+ * display them directly.
+ */
 import { config } from "./fetchConfig.js";
 
 /**

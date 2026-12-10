@@ -9,7 +9,15 @@ import router from "../router";
  */
 const continueClick = () => {
   data.value.inputs.legalAgreement.val = true;
-  router.push("/form-patient-details");
+  router.push("/form-protocol-purpose");
+};
+
+/**
+ * Back: to the retrospective audit page if creating a retrospective episode
+ * (that is where this form was opened from), otherwise to the start page.
+ */
+const backClick = () => {
+  router.push(data.value.retrospectiveEpisode ? "/form-retrospective-start" : "/");
 };
 
 /**
@@ -57,11 +65,13 @@ onMounted(() => {
         should rely.
       </p>
       <p>
-        The DKA calculator allows a maximum weight for age of +2SDS or 75kg
-        (whichever is lower), and a minimum weight for age of -2SDS. There is
-        the facility to override these weight limits but clinicians do this at
-        their own risk and the BSPED accepts no liability for any adverse
-        events. Neither BSPED nor the ICP or website authors accept any
+        In line with the BSPED 2026 guideline, the DKA calculator uses the
+        actual weight up to a maximum of +3SDS above the mean weight for age
+        for all weight-based calculations. If the weight entered is more than
+        2SDS below or above the mean for age, the calculator advises the user
+        to double check it; it remains the clinician's responsibility to
+        ensure the weight used is correct, and the BSPED accepts no liability
+        for any adverse events. Neither BSPED nor the ICP or website authors accept any
         liability for any errors arising from the use of this tool or protocols
         generated.
       </p>
@@ -93,14 +103,22 @@ onMounted(() => {
       </p>
     </div>
 
-    <!--next-->
-    <div class="text-center">
+    <div class="nav-btn-row">
+      <!--next — first in DOM so it sits on top when stacked-->
       <button
         type="button"
         @click="continueClick"
         class="btn btn-lg btn-primary"
       >
         Agree and continue
+      </button>
+      <!--back — pulled left on desktop via .nav-back-->
+      <button
+        type="button"
+        @click="backClick"
+        class="btn btn-lg btn-secondary nav-back"
+      >
+        Back
       </button>
     </div>
   </form>

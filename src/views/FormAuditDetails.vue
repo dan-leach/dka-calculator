@@ -1,10 +1,21 @@
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref } from "vue";
 import { data } from "../assets/data.js";
 import router from "../router";
+import { useFormGuard } from "../composables/useFormGuard.js";
 
-import { inject } from "vue";
+import { inject, computed } from "vue";
 const config = inject("config");
+
+/**
+ * Email link for reporting a missing or incorrectly named treating centre.
+ * Includes the selected region only (no patient details).
+ */
+const centreReportHref = computed(() => {
+  const subject = "DKA Calculator: missing or incorrect treating centre";
+  const body = `Region: ${data.value.inputs.region.val || ""}\n\nCentre that is missing or incorrect, and the correct name:\n`;
+  return `mailto:${config.value.author.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+});
 
 // Reactive variable to control error display.
 let showErrors = ref(false);
@@ -19,34 +30,20 @@ const continueClick = () => {
   document.getElementById("form-audit-details").classList.add("was-validated");
 
   // Check if the form is valid and navigate to the next route
-  if (data.value.form.isValid(3)) {
+  if (data.value.form.isValid(5)) {
     router.push("/generate-protocol");
   }
 };
 
-/**
- * Lifecycle hook that runs when the component is mounted.
- * Checks the validity of previous form steps and redirects if necessary.
- * Scrolls to the top of the page.
- */
-onMounted(() => {
-  if (!data.value.form.isValid(0)) {
-    router.push("/form-disclaimer");
-  } else if (!data.value.form.isValid(1)) {
-    router.push("/form-patient-details");
-  } else if (!data.value.form.isValid(2)) {
-    router.push("/form-clinical-details");
-  } else if (
-    data.value.inputs.weight.limit.override &&
-    !data.value.inputs.weight.limit.overrideConfirm &&
-    data.value.retrospectiveEpisode === false
-  ) {
-    router.push("/form-override-confirm");
-  } else {
-    // Scroll to top
-    window.scrollTo(0, 0);
-  }
-});
+useFormGuard(
+  [
+    { formIndex: 1, redirect: "/form-disclaimer" },
+    { formIndex: 2, redirect: "/form-protocol-purpose" },
+    { formIndex: 3, redirect: "/form-patient-details" },
+    { formIndex: 4, redirect: "/form-clinical-details" },
+  ],
+  () => { window.scrollTo(0, 0); }
+);
 </script>
 
 <template>
@@ -58,62 +55,6 @@ onMounted(() => {
     >
       Adding retrospective episode
     </h3>
-    <!--episodeType-->
-    <div class="mb-4">
-      <p class="text-center m-2">
-        {{ data.inputs.episodeType.label }}
-        <font-awesome-icon
-          :icon="['fas', 'circle-info']"
-          data-bs-toggle="collapse"
-          data-bs-target="#episodeTypeInfo"
-          class="ms-2"
-        />
-      </p>
-      <div class="d-flex justify-content-center">
-        <div>
-          <input
-            type="radio"
-            class="btn-check"
-            name="episodeType"
-            id="episodeTypeReal"
-            value="real"
-            v-model="data.inputs.episodeType.val"
-            @change="data.inputs.episodeType.isValid()"
-            autocomplete="off"
-            required
-          />
-          <label
-            class="btn btn-outline-secondary me-2 episode-type-btn py-3"
-            for="episodeTypeReal"
-            >For a real patient</label
-          >
-
-          <input
-            type="radio"
-            class="btn-check"
-            name="episodeType"
-            id="episodeTypeTest"
-            value="test"
-            v-model="data.inputs.episodeType.val"
-            @change="data.inputs.episodeType.isValid()"
-            autocomplete="off"
-          />
-          <label class="btn btn-outline-secondary" for="episodeTypeTest"
-            >For testing or training purposes</label
-          >
-        </div>
-      </div>
-      <div
-        v-if="showErrors"
-        class="form-text text-danger text-center mx-1"
-        id="episodeTypeErrors"
-      >
-        {{ data.inputs.episodeType.errors }}
-      </div>
-      <div class="collapse form-text text-center mx-1" id="episodeTypeInfo">
-        {{ data.inputs.episodeType.info }}
-      </div>
-    </div>
     <!--region-->
     <div class="mb-4">
       <div class="input-group">
@@ -189,6 +130,10 @@ onMounted(() => {
         </div>
         <div class="collapse form-text mx-1" id="centreInfo">
           {{ data.inputs.centre.info }}
+        </div>
+        <div class="form-text mx-1">
+          Centre missing or listed incorrectly?
+          <a :href="centreReportHref">Let us know</a>.
         </div>
       </div>
     </transition>
@@ -403,27 +348,23 @@ onMounted(() => {
         </div>
       </transition>
     </div>
-    <div class="d-flex flex-row justify-content-evenly">
-      <!--back-->
-      <div class="text-center">
-        <button
-          type="button"
-          @click="router.push('/form-clinical-details')"
-          class="btn btn-lg btn-secondary"
-        >
-          Back
-        </button>
-      </div>
-      <!--next-->
-      <div class="text-center">
-        <button
-          type="button"
-          @click="continueClick"
-          class="btn btn-lg btn-primary"
-        >
-          Generate protocol
-        </button>
-      </div>
+    <div class="nav-btn-row">
+      <!--next — first in DOM so it sits on top when stacked-->
+      <button
+        type="button"
+        @click="continueClick"
+        class="btn btn-lg btn-primary"
+      >
+        Generate protocol
+      </button>
+      <!--back — pulled left on desktop via .nav-back-->
+      <button
+        type="button"
+        @click="router.push('/form-clinical-details')"
+        class="btn btn-lg btn-secondary nav-back"
+      >
+        Back
+      </button>
     </div>
   </form>
 </template>

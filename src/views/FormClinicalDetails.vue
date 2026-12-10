@@ -1,7 +1,9 @@
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref } from "vue";
 import { data } from "../assets/data.js";
 import router from "../router";
+import { useFormGuard } from "../composables/useFormGuard.js";
+import FormField from "../components/FormField.vue";
 
 // Reactive variable to control error display.
 const showErrors = ref(false);
@@ -16,45 +18,34 @@ const continueClick = () => {
     .getElementById("form-clinical-details")
     .classList.add("was-validated");
 
-  if (data.value.form.isValid(2)) {
-    const nextRoute =
-      data.value.inputs.weight.limit.override &&
-      !data.value.retrospectiveEpisode
-        ? "/form-override-confirm"
-        : "/form-audit-details";
-    router.push(nextRoute);
+  if (data.value.form.isValid(4)) {
+    router.push("/form-audit-details");
   }
 };
 
-/**
- * Lifecycle hook that runs when the component is mounted.
- * Checks the validity of previous form steps and redirects if necessary.
- * Sets initial form state.
- * Scrolls to the top of the page.
- */
-onMounted(() => {
-  if (!data.value.form.isValid(0)) {
-    router.push("/form-disclaimer");
-  } else if (!data.value.form.isValid(1)) {
-    router.push("/form-patient-details");
-  } else {
-    // Scroll to top
+useFormGuard(
+  [
+    { formIndex: 1, redirect: "/form-disclaimer" },
+    { formIndex: 2, redirect: "/form-protocol-purpose" },
+    { formIndex: 3, redirect: "/form-patient-details" },
+  ],
+  () => {
     window.scrollTo(0, 0);
 
-    // Build date-related values and set input min/max attributes
+    // Build date-related values; min/max are bound reactively in the template
     const { protocolStartDatetime } = data.value.inputs;
     protocolStartDatetime.todayString.build();
-    protocolStartDatetime.val = protocolStartDatetime.todayString.val;
+    // Only autofill for regular episodes — retrospective episodes need a
+    // manually entered historical start datetime
+    if (!data.value.retrospectiveEpisode) {
+      protocolStartDatetime.val = protocolStartDatetime.todayString.val;
+    }
     protocolStartDatetime.minDate.build();
     protocolStartDatetime.minDateString.build();
     protocolStartDatetime.maxDate.build();
     protocolStartDatetime.maxDateString.build();
-
-    const protocolInput = document.getElementById("protocolStartDatetime");
-    protocolInput.min = protocolStartDatetime.minDateString.val;
-    protocolInput.max = protocolStartDatetime.maxDateString.val;
   }
-});
+);
 </script>
 
 <template>
@@ -67,78 +58,26 @@ onMounted(() => {
       Adding retrospective episode
     </h3>
     <!--protocolStartDatetime-->
-    <div class="mb-4">
-      <div class="input-group">
-        <div class="form-floating">
-          <input
-            type="datetime-local"
-            class="form-control"
-            id="protocolStartDatetime"
-            v-model="data.inputs.protocolStartDatetime.val"
-            @change="data.inputs.protocolStartDatetime.isValid()"
-            placeholder="x"
-            min=""
-            max=""
-            required
-            autocomplete="off"
-          />
-          <label for="protocolStartDatetime">{{
-            data.inputs.protocolStartDatetime.label
-          }}</label>
-        </div>
-        <span
-          class="input-group-text"
-          data-bs-toggle="collapse"
-          data-bs-target="#protocolStartDatetimeInfo"
-          ><font-awesome-icon :icon="['fas', 'circle-info']"
-        /></span>
-      </div>
-      <div
-        v-if="showErrors"
-        class="form-text text-danger mx-1"
-        id="protocolStartDatetimeErrors"
-      >
-        {{ data.inputs.protocolStartDatetime.errors }}
-      </div>
-      <div class="collapse form-text mx-1" id="protocolStartDatetimeInfo">
-        {{ data.inputs.protocolStartDatetime.info }}
-      </div>
-    </div>
+    <FormField
+      fieldId="protocolStartDatetime"
+      :input="data.inputs.protocolStartDatetime"
+      :showErrors="showErrors"
+      type="datetime-local"
+      :min="data.inputs.protocolStartDatetime.minDateString.val"
+      :max="data.inputs.protocolStartDatetime.maxDateString.val"
+      required
+    />
     <!--pH-->
-    <div class="mb-4">
-      <div class="input-group">
-        <div class="form-floating">
-          <input
-            type="number"
-            class="form-control"
-            id="pH"
-            v-model="data.inputs.pH.val"
-            @change="data.inputs.pH.isValid()"
-            placeholder="x"
-            :min="data.inputs.pH.min()"
-            :max="data.inputs.pH.max()"
-            :step="data.inputs.pH.step"
-            autocomplete="off"
-            required
-          />
-          <label for="pH">{{ data.inputs.pH.label }}</label>
-        </div>
-        <span
-          class="input-group-text"
-          data-bs-toggle="collapse"
-          data-bs-target="#pHInfo"
-          ><font-awesome-icon :icon="['fas', 'circle-info']"
-        /></span>
-      </div>
-      <div v-if="showErrors" class="form-text text-danger mx-1" id="pHErrors">
-        {{ data.inputs.pH.errors }}
-      </div>
-      <div
-        class="collapse form-text mx-1"
-        id="pHInfo"
-        v-html="data.inputs.pH.info"
-      ></div>
-    </div>
+    <FormField
+      fieldId="pH"
+      :input="data.inputs.pH"
+      :showErrors="showErrors"
+      type="number"
+      :min="data.inputs.pH.min()"
+      :max="data.inputs.pH.max()"
+      :step="data.inputs.pH.step"
+      required
+    />
     <!--optional values-->
     <div class="card mb-4 bg-transparent">
       <div class="card-header d-flex flex-row flex-wrap">
@@ -273,29 +212,37 @@ onMounted(() => {
         /></span>
       </div>
       <div
-        v-if="showErrors || data.inputs.weight.limit.exceeded"
+        v-if="showErrors"
         class="form-text text-danger mx-1"
         id="weightErrors"
       >
         {{ data.inputs.weight.errors }}
       </div>
+      <!-- Weight outside +/-2SD for age: advice only, never blocks the form -->
       <div
-        class="form-check form-switch ms-1 my-1"
-        v-if="
-          data.inputs.weight.limit.exceeded &&
-          data.inputs.weight.val < data.inputs.weight.max()
-        "
+        v-if="!data.inputs.weight.errors && data.inputs.weight.limit.outsideTwoSD()"
+        class="alert alert-warning py-2 px-3 mt-2 mb-1 small"
+        role="status"
+        id="weightOutsideTwoSD"
       >
-        <input
-          class="form-check-input"
-          type="checkbox"
-          v-model="data.inputs.weight.limit.override"
-          @change="data.inputs.weight.isValid()"
-          id="weightLimitOverride"
-        />
-        <label class="form-check-label" for="weightLimitOverride">{{
-          data.inputs.weight.limit.overrideLabel
-        }}</label>
+        This weight is more than 2 standard deviations
+        {{ data.inputs.weight.limit.outsideTwoSD() }} the mean for age ({{
+          data.inputs.weight.limit.outsideTwoSD() === "below"
+            ? `-2SD: ${data.inputs.weight.limit.lower().toFixed(2)}`
+            : `+2SD: ${data.inputs.weight.limit.upper().toFixed(2)}`
+        }}
+        kg). Please double check the weight is correct. If it is correct,
+        continue with this weight.
+      </div>
+      <!-- 2026 guideline: weights above +3SD for age are limited, not blocked -->
+      <div
+        v-if="!data.retrospectiveEpisode && data.inputs.weight.limit.weightUsed()"
+        class="form-text text-primary mx-1"
+        id="weightUsed"
+      >
+        Calculations will use
+        {{ data.inputs.weight.limit.weightUsed().toFixed(2) }} kg, the +3SD
+        weight for age.
       </div>
       <div
         class="collapse form-text mx-1"
@@ -355,63 +302,6 @@ onMounted(() => {
       </div>
       <div class="collapse form-text text-center mx-1" id="shockPresentInfo">
         {{ data.inputs.shockPresent.info }}
-      </div>
-    </div>
-    <!--insulinRate-->
-    <div class="mb-4">
-      <p class="text-center m-2">
-        {{ data.inputs.insulinRate.label }}
-        <font-awesome-icon
-          :icon="['fas', 'circle-info']"
-          data-bs-toggle="collapse"
-          data-bs-target="#insulinRateInfo"
-          class="ms-2"
-        />
-      </p>
-      <div class="d-flex justify-content-center">
-        <div>
-          <input
-            type="radio"
-            class="btn-check"
-            name="insulinRate"
-            id="0.05"
-            value="0.05"
-            v-model="data.inputs.insulinRate.val"
-            @change="data.inputs.insulinRate.isValid()"
-            autocomplete="off"
-            required
-          />
-          <label class="btn btn-outline-secondary text-nowrap me-2" for="0.05"
-            >0.05 units/kg/hour<br />
-            (Default)</label
-          >
-
-          <input
-            type="radio"
-            class="btn-check"
-            name="insulinRate"
-            id="0.1"
-            value="0.1"
-            v-model="data.inputs.insulinRate.val"
-            @change="data.inputs.insulinRate.isValid()"
-            autocomplete="off"
-          />
-          <label
-            class="btn btn-outline-secondary text-nowrap insulin-rate-btn py-3"
-            for="0.1"
-            >0.1 units/kg/hour</label
-          >
-        </div>
-      </div>
-      <div
-        v-if="showErrors"
-        class="form-text text-danger text-center mx-1"
-        id="insulinRateErrors"
-      >
-        {{ data.inputs.insulinRate.errors }}
-      </div>
-      <div class="collapse form-text text-center mx-1" id="insulinRateInfo">
-        {{ data.inputs.insulinRate.info }}
       </div>
     </div>
     <!--preExistingDiabetes-->
@@ -539,27 +429,23 @@ onMounted(() => {
       </div>
     </transition>
 
-    <div class="d-flex flex-row justify-content-evenly">
-      <!--back-->
-      <div class="text-center">
-        <button
-          type="button"
-          @click="router.push('/form-patient-details')"
-          class="btn btn-lg btn-secondary"
-        >
-          Back
-        </button>
-      </div>
-      <!--next-->
-      <div class="text-center">
-        <button
-          type="button"
-          @click="continueClick"
-          class="btn btn-lg btn-primary"
-        >
-          Continue
-        </button>
-      </div>
+    <div class="nav-btn-row">
+      <!--next — first in DOM so it sits on top when stacked-->
+      <button
+        type="button"
+        @click="continueClick"
+        class="btn btn-lg btn-primary"
+      >
+        Continue
+      </button>
+      <!--back — pulled left on desktop via .nav-back-->
+      <button
+        type="button"
+        @click="router.push('/form-patient-details')"
+        class="btn btn-lg btn-secondary nav-back"
+      >
+        Back
+      </button>
     </div>
   </form>
 </template>
@@ -574,9 +460,6 @@ onMounted(() => {
 }
 .flex-wrap {
   column-gap: 20px;
-}
-.insulin-rate-btn {
-  height: 62px;
 }
 .v-enter-active {
   transition: all 0.5s ease;

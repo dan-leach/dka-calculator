@@ -20,6 +20,9 @@ import {
   faIndustry,
   faTriangleExclamation,
   faBookOpen,
+  faPrint,
+  faRotateRight,
+  faArrowLeft,
 } from "@fortawesome/free-solid-svg-icons";
 // Add icons to the FontAwesome library
 library.add(
@@ -29,7 +32,10 @@ library.add(
   faXmark,
   faIndustry,
   faTriangleExclamation,
-  faBookOpen
+  faBookOpen,
+  faPrint,
+  faRotateRight,
+  faArrowLeft
 );
 
 // Create Vue application

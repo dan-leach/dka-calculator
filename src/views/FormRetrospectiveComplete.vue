@@ -97,6 +97,13 @@ const update = {
     payload.auditID = data.value.inputs.auditID.val;
     payload.patientHash = await update.patientHash();
     payload.patientPostcode = data.value.inputs.patientPostcode.val;
+    // Postcode is optional: omit it when the user has opted out or left it
+    // blank, as the API rejects an empty string (see GenerateProtocol.vue).
+    if (
+      data.value.inputs.patientPostcode.optOut.val ||
+      !payload.patientPostcode
+    )
+      delete payload.patientPostcode;
     payload.ethnicGroup = data.value.inputs.ethnicGroup.val;
     payload.ethnicSubgroup = data.value.inputs.ethnicSubgroup.val;
     payload.protocolEndDatetime = new Date(
@@ -141,7 +148,7 @@ const update = {
  */
 onMounted(() => {
   // Validate previous form step and redirect if necessary
-  if (!data.value.form.isValid(4)) {
+  if (!data.value.form.isValid(7)) {
     router.push("/form-retrospective-audit");
   } else {
     // Scroll to top

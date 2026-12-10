@@ -1,4 +1,11 @@
 <script setup>
+/*
+ * Header.vue
+ * Persistent top navigation bar shown on every page.
+ * Displays the BSPED logo, the application name (from config), and a
+ * "Development version" warning banner when either the client or API is
+ * running in development mode.
+ */
 import { RouterLink, useRoute } from "vue-router";
 import { inject } from "vue";
 const config = inject("config");

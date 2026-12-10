@@ -1,0 +1,132 @@
+/**
+ * Page, print and shared base styles for the care pathway.
+ * Component-specific styles live in each component's <style scoped> block.
+ */
+@import "./tokens.css";
+
+.pathway {
+  --stroke-connector: 0.4; /* SVG user units = mm */
+  font-family: var(--font-chart);
+  font-size: var(--fs-s);
+  line-height: var(--lh-body);
+  color: var(--c-text);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.pathway *,
+.pathway *::before,
+.pathway *::after {
+  box-sizing: border-box;
+}
+
+/* Neutralise Bootstrap's global typography inside the pathway. */
+.pathway p,
+.pathway ul,
+.pathway h1,
+.pathway h2,
+.pathway h3,
+.pathway h4,
+.pathway ol,
+.pathway table {
+  margin: 0;
+  font-weight: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+.pathway ul {
+  padding-left: 1.15em;
+  list-style: disc;
+}
+.pathway ul ul {
+  list-style: circle;
+}
+.pathway sub,
+.pathway sup {
+  font-size: 0.7em;
+  line-height: 0;
+}
+.pathway a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Font-size utility classes, used by components through the `size` prop. */
+.pathway .fs-xxs { font-size: var(--fs-xxs); }
+.pathway .fs-xs { font-size: var(--fs-xs); }
+.pathway .fs-s { font-size: var(--fs-s); }
+.pathway .fs-m { font-size: var(--fs-m); }
+.pathway .fs-l { font-size: var(--fs-l); }
+.pathway .fs-xl { font-size: var(--fs-xl); }
+.pathway .fs-xxl { font-size: var(--fs-xxl); }
+.pathway .fs-data { font-size: var(--fs-data); }
+.pathway .fs-calc { font-size: var(--fs-calc); }
+
+/* Every page is printed edge to edge on A4 portrait. The serial data sheet is
+   laid out landscape and rotated onto a portrait sheet (see PathwayPage.vue),
+   which behaves identically in every browser's print engine. */
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media screen {
+  /* The production document (PathwayPrint.vue) exists only for printing. */
+  .pathway-print-only {
+    display: none;
+  }
+  /* The dev preview replaces the app on screen. */
+  body:has(> .pathway-preview) > #app {
+    display: none;
+  }
+  .pathway-preview .pw-page {
+    margin: 6mm auto;
+    box-shadow: 0 0 0 1px #ccc, 0 2px 8px rgba(0, 0, 0, 0.15);
+  }
+}
+
+/* Links (pages, web addresses, QR codes) look like the surrounding text, so
+   the printed pathway is unchanged; they stay clickable on screen and in PDFs. */
+.pathway a.pw-link,
+.pathway a.pw-qr-link {
+  color: inherit;
+  text-decoration: none;
+}
+.pathway a.pw-link:hover {
+  text-decoration: underline;
+}
+.pathway a.pw-qr-link {
+  position: absolute;
+  display: block;
+  z-index: 2;
+}
+.pathway a.pw-qr-link .pw-qr {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* An undecided clinical item ({ pending } in content files). */
+.pathway .pw-pending {
+  background: var(--c-pending-bg);
+  outline: 0.4mm dashed var(--c-pending-border);
+  font-weight: bold;
+  list-style: none;
+}
+
+@media print {
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+  /* The document is teleported to <body>; hide everything else so that only
+     the pathway is printed and no blank trailing pages are produced. */
+  body:has(> .pathway-print-root) > *:not(.pathway-print-root) {
+    display: none !important;
+  }
+  .pathway-no-print {
+    display: none !important;
+  }
+}

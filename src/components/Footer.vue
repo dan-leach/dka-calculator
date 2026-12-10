@@ -1,4 +1,11 @@
 <script setup>
+/*
+ * Footer.vue
+ * Persistent footer shown on every page. Displays authorship, contact details,
+ * and the UKCA medical device registration badge. The badge and a "View device
+ * label" link both open a modal (ukcaModal) that lists client, API, and ICP
+ * version numbers alongside the full regulatory information.
+ */
 import { inject } from "vue";
 const config = inject("config");
 </script>
@@ -18,6 +25,7 @@ const config = inject("config");
               style="cursor: pointer"
               class="ms-2"
             >View device label <font-awesome-icon :icon="['fas', 'book-open']" class="ms-1" /></a>
+            <router-link to="/user-guide" class="ms-3">User guide</router-link>
           </span>
         </p>
         <p class="footer-text">
@@ -44,6 +52,9 @@ const config = inject("config");
           >
         </p>
       </div>
+      <p class="footer-text mx-4 mb-2 d-md-none">
+        <router-link to="/user-guide">User guide</router-link>
+      </p>
       <div
         class="ukca-div mb-1 mx-4 d-flex align-items-center p-2"
         data-bs-toggle="modal"

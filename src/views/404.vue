@@ -1,4 +1,10 @@
-<script setup></script>
+<script setup>
+/*
+ * 404.vue
+ * Fallback view rendered for any route that does not match a defined path.
+ * Displays a "Page not found" message and a button to return to the start page.
+ */
+</script>
 
 <template>
   <div class="container my-4 needs-validation">
