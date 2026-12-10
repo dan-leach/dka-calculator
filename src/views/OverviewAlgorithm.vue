@@ -7,14 +7,25 @@
  * While the ICP is a draft (config.icp.isDraft) the algorithm carries a
  * "DRAFT" watermark.
  */
-import { computed, inject } from "vue";
+import { computed, inject, ref, onMounted } from "vue";
 import router from "../router";
 import AlgorithmDocument from "../algorithm/AlgorithmDocument.vue";
+import FloatingActions from "../components/FloatingActions.vue";
+import { useFloatingActions } from "../composables/useFloatingActions.js";
 
 const config = inject("config");
 const watermark = computed(() =>
   config.value?.icp?.isDraft ? "DRAFT – not for clinical use" : ""
 );
+
+/** Floating buttons (as on the generate-protocol page): below the title, labels shown on arrival. */
+const titleEl = ref(null);
+const { top: actionsTop, labelsOut, showLabels } = useFloatingActions(titleEl);
+onMounted(showLabels);
+const pageActions = [
+  { key: "print", label: "Print / save as PDF", icon: ["fas", "print"], onClick: () => print() },
+  { key: "back", label: "Back", icon: ["fas", "arrow-left"], variant: "secondary", onClick: () => router.push("/") },
+];
 
 async function print() {
   await document.fonts?.ready;
@@ -31,23 +42,22 @@ async function print() {
 
 <template>
   <div class="container my-4">
-    <h2 class="display-3">Overview algorithm</h2>
+    <h2 ref="titleEl" class="display-3">Overview algorithm</h2>
     <p class="mx-1">
       A one-page summary of the care pathway. It is not a complete guide to the
       management of paediatric DKA: use the care pathway for treatment.
     </p>
-    <div class="mb-3">
-      <button type="button" class="btn btn-primary me-2" @click="print">
-        Print / save as PDF
-      </button>
-      <button type="button" class="btn btn-secondary" @click="router.push('/')">
-        Back
-      </button>
-    </div>
     <div class="algorithm-screen">
       <AlgorithmDocument :key="watermark" :watermark="watermark" />
     </div>
   </div>
+
+  <FloatingActions
+    :actions="pageActions"
+    :top="actionsTop"
+    :expanded="labelsOut"
+    label="Overview algorithm actions"
+  />
 
   <!-- Print-only copy: the only thing printed (see pathway.css) -->
   <Teleport to="body">

@@ -9,11 +9,34 @@
  */
 export default {
   // ALG B1: new version and date; based on the 2026 guideline
-  title: "Overview Algorithm for the Management of Children and Young People under the age of 18 years with Diabetic Ketoacidosis",
+  title:
+    "Overview Algorithm for the Management of Children and Young People under the age of 18 years with Diabetic Ketoacidosis",
   version: "Version 3 – 09/12/2026 – based on the BSPED DKA guideline 2026", // date updated after the 09/12/2026 review
 
-  history: ["Clinical History:", { ul: ["Polyuria/polydipsia", "Weight loss", "Abdominal pain", "Weakness", "Vomiting", "Confusion"] }],
-  signs: ["Clinical Signs:", { ul: ["Dehydration", "Kussmaul breathing", "Ketotic smell", "Lethargy, drowsiness"] }],
+  history: [
+    "Clinical History:",
+    {
+      ul: [
+        "Polyuria/polydipsia",
+        "Weight loss",
+        "Abdominal pain",
+        "Weakness",
+        "Vomiting",
+        "Confusion",
+      ],
+    },
+  ],
+  signs: [
+    "Clinical Signs:",
+    {
+      ul: [
+        "Dehydration",
+        "Kussmaul breathing",
+        "Ketotic smell",
+        "Lethargy, drowsiness",
+      ],
+    },
+  ],
   // ALG B2: ≥11 mmol/L; blood ketones ≥3 mmol/L or urine ketones 2+ or greater
   biochemistry: [
     "Biochemistry:",
@@ -31,7 +54,7 @@ export default {
   // Ranges for pH and bicarbonate, as in guideline 5.2 and ICP flow chart 4
   // (09/12/2026). Shown as a table: as sentences the ranges no longer fit.
   severity: {
-    columns: ["DKA severity", "pH", "and/or bicarbonate (mmol/L)", "Dehydration"],
+    columns: ["Severity", "pH", "and/or bicarb. (mmol/L)", "Dehydration"], // "bicarb." as on ICP flow chart 4
     rows: [
       ["Severe", "<7.1", "<5", "10%"],
       ["Moderate", "7.1 - 7.19", "5 - 9.9", "5%"],
@@ -68,7 +91,10 @@ export default {
   ],
 
   // ALG B7: "Slow Bolus" -> "Initial fluids"; 1000 mL cap ("balanced fluids preferred" left out for space)
-  initialFluids: ["**Initial fluids**", { ul: ["10mL/kg (max 1000mL) isotonic crystalloid over 30 min"] }],
+  initialFluids: [
+    "**Initial fluids**",
+    { ul: ["10mL/kg (max 1000mL) isotonic crystalloid over 30 min"] },
+  ],
 
   // ALG B8 (isotonic crystalloid; potassium bracket unchanged, ALG A1), ALG B9 (0.05 only)
   ivTherapy: [
@@ -85,13 +111,27 @@ export default {
   // ALG B11: glucose and ketones combined (half-hourly neuro obs not added, space)
   observations: [
     "**Observations**",
-    { ul: ["Hourly blood glucose and ketones", "Hourly neuro obs and fluid balance", "Check electrolytes at 2 hours, then 4 hourly"] },
+    {
+      ul: [
+        "Hourly blood glucose and ketones",
+        "Hourly neuro obs and fluid balance",
+        "Check electrolytes at 2 hours, then 4 hourly",
+      ],
+    },
   ],
 
   // ALG B12: no additions (space); typo "show" -> "shown" corrected
   oedemaSigns: [
     "Signs of cerebral oedema:",
-    { ul: ["Headache, irritability", "Slowing HR", "Reduced GCS / coma", "Signs of raised ICP", "Others as shown on care pathway"] },
+    {
+      ul: [
+        "Headache, irritability",
+        "Slowing HR",
+        "Reduced GCS / coma",
+        "Signs of raised ICP",
+        "Others as shown on care pathway",
+      ],
+    },
   ],
   oedemaQuestion: "Features of\ncerebral\noedema?",
   acidosisQuestion: "Acidosis\nfailing to\nimprove?",
@@ -123,7 +163,12 @@ export default {
   ],
 
   glucose14: "Blood\nglucose\n<14mmol/L",
-  glucose5: { ul: ["Change fluids* to contain 5% glucose", "Continue monitoring as above"] },
+  glucose5: {
+    ul: [
+      "Change fluids* to contain 5% glucose",
+      "Continue monitoring as above",
+    ],
+  },
   glucose6: "Blood\nglucose\n<6mmol/L",
   // ALG B18: 3.9 mmol/L or below
   fallingGlucose: [
@@ -151,7 +196,7 @@ export default {
 
   // ALG B17: isotonic crystalloid ("and initial fluids" added, in line with ALG B7)
   fluidsNote:
-    "* Excluding boluses and initial fluids, fluids for DKA should be an isotonic crystalloid (e.g. 0.9% sodium chloride) with 40 mmol/L potassium. This fluid should also contain glucose as indicated in the care pathway once the blood glucose falls.",
+    "* Fluids for DKA should be an isotonic crystalloid (e.g. 0.9% sodium chloride) with 40 mmol/L potassium (excluding boluses and initial fluids). This fluid should also contain glucose as indicated in the care pathway once the blood glucose falls.",
 
   // ALG B20: no change
   footer: [

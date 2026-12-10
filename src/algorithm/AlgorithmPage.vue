@@ -20,7 +20,7 @@ import { atStyle } from "../pathway/lib/geometry.js";
 <template>
   <PathwayPage section="none" :header="false" :page-number="1">
     <template #wires>
-      <Wire :points="[[105, 77.5], [105, 83.8]]" />
+      <Wire :points="[[105, 79], [105, 83.8]]" />
       <Wire :points="[[93, 93.5], [31, 93.5], [31, 101.3]]" />
       <Wire :points="[[117, 93.5], [178, 93.5], [178, 101.3]]" />
       <Wire :points="[[61, 125], [64.8, 125]]" />
@@ -48,10 +48,12 @@ import { atStyle } from "../pathway/lib/geometry.js";
     <Callout :at="[3, 31, 59, 27]" :tail="{ to: [66, 56], base: [[62, 47], [62, 53]] }" :text="c.history" />
     <Callout :at="[82, 22.5, 46, 20.5]" :tail="{ to: [105, 46.5], base: [[101, 43], [108, 43]] }" :text="c.signs" />
     <Callout :at="[148, 29, 59, 21]" :tail="{ to: [144, 56], base: [[148, 43], [148, 49]] }" :text="c.biochemistry" />
-    <ProcessBox :at="[66, 46.5, 78, 31]" size="m" valign="top" pad="1.5mm 1mm" :text="c.confirm" />
-    <table class="severity fs-xs" :style="atStyle([67.5, 60.8, 75])">
+    <ProcessBox :at="[66, 46.5, 78, 32.5]" size="m" valign="top" pad="1.5mm 1mm" :text="c.confirm" />
+    <!-- Values never wrap; headings wrap between words, so the table stays
+         inside the box even where the browser draws small text wider. -->
+    <table class="severity fs-xs" :style="atStyle([67.5, 60.3, 75])">
       <thead>
-        <tr><th v-for="h in c.severity.columns" :key="h">{{ h }}</th></tr>
+        <tr><th v-for="(h, i) in c.severity.columns" :key="h" :class="{ bicarb: i === 2 }">{{ h }}</th></tr>
       </thead>
       <tbody>
         <tr v-for="row in c.severity.rows" :key="row[0]">
@@ -103,13 +105,19 @@ import { atStyle } from "../pathway/lib/geometry.js";
 .severity {
   border-collapse: collapse;
   text-align: center;
-  line-height: 1.15;
+  line-height: 1.05;
 }
 .severity th,
 .severity td {
   border: 0.2mm solid var(--c-text);
-  padding: 0.2mm 0.8mm;
+  padding: 0.1mm 0.8mm;
+}
+.severity td {
   white-space: nowrap;
+}
+/* Wide enough that "and/or bicarb. (mmol/L)" takes at most two lines. */
+.severity th.bicarb {
+  width: 27mm;
 }
 .severity th {
   font-weight: bold;

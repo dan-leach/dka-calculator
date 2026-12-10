@@ -1,5 +1,5 @@
 <script setup>
-import { ref, nextTick, computed, watch, onMounted, onBeforeUnmount } from "vue";
+import { ref, nextTick, computed, watch } from "vue";
 import { data } from "../assets/data.js";
 import { useFormGuard } from "../composables/useFormGuard.js";
 import { createPatientHash } from "../assets/createPatientHash.js";
@@ -8,6 +8,7 @@ import { api } from "@/assets/api.js";
 import { inject } from "vue";
 import PathwayPrint from "@/pathway/PathwayPrint.vue";
 import FloatingActions from "@/components/FloatingActions.vue";
+import { useFloatingActions } from "@/composables/useFloatingActions.js";
 import { buildPathwayModel } from "@/pathway/model/buildPathwayModel.js";
 const config = inject("config");
 
@@ -15,28 +16,15 @@ const config = inject("config");
 const pathwayRequest = ref(null);
 const printer = ref(null);
 
+/** Floating buttons: placed just below the page title; labels shown when generation finishes. */
+const titleEl = ref(null);
+const { top: actionsTop, labelsOut, showLabels, hideLabels } = useFloatingActions(titleEl);
+
 /**
  * Buttons in the floating widget on the right of the screen. Print and
  * regenerate appear once the care pathway is ready; back is always there
  * (e.g. to leave after a failed generation).
  */
-/** Top of the floating buttons: just below the page title (px from the top of the window). */
-const titleEl = ref(null);
-const actionsTop = ref(null);
-function placeActions() {
-  if (!titleEl.value) return;
-  actionsTop.value = Math.round(titleEl.value.getBoundingClientRect().bottom + window.scrollY + 8);
-}
-onMounted(() => {
-  placeActions();
-  window.addEventListener("resize", placeActions);
-});
-
-onBeforeUnmount(() => {
-  window.removeEventListener("resize", placeActions);
-  window.removeEventListener("scroll", onScroll);
-});
-
 const pageActions = computed(() => {
   const ready = generateSteps.value.download.complete;
   return [
@@ -101,30 +89,11 @@ const generateSteps = ref({
   },
 });
 
-/**
- * When generation finishes the button labels slide out, so the user sees
- * what the buttons do, then slide back in once the page is scrolled.
- */
-const labelsOut = ref(false);
-let scrollStart = 0;
-function onScroll() {
-  if (Math.abs(window.scrollY - scrollStart) < 20) return; // ignore tiny movements
-  labelsOut.value = false;
-  window.removeEventListener("scroll", onScroll);
-}
+// When generation finishes the button labels slide out, so the user sees
+// what the buttons do, then slide back in once the page is scrolled.
 watch(
   () => generateSteps.value.download.complete,
-  (done) => {
-    window.removeEventListener("scroll", onScroll);
-    labelsOut.value = done;
-    if (!done) return;
-    // Start listening once the pathway has been laid out, so the page settling is not taken as a scroll.
-    setTimeout(() => {
-      if (!labelsOut.value) return;
-      scrollStart = window.scrollY;
-      window.addEventListener("scroll", onScroll, { passive: true });
-    }, 500);
-  },
+  (done) => (done ? showLabels() : hideLabels()),
 );
 
 const generate = {
